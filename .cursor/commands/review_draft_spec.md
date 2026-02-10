@@ -1,0 +1,5 @@
+Please review this spec draft and make sure there are no contradictions, ambiguities, or pending decisions. I do not want to get mid-way through this sprint to realize something is poorly specified and cannot be implemented as specified. Also, please make sure this implementation follows the guidelines and best practices outlined in the cursor rules and the appropriate MakerKit documentation in the .docs directory. This sprint should follow the guidelines and conventions of the MakerKit template.
+
+If you find problems, please provide clear, concise descriptions and make concrete recommendations on how to improve the spec draft to resolve them. Provide your recommendations and wait for approval from me before editing the spec to include them.
+
+Do not move forward with implementation. The goal of this process is to make sure the spec is complete and fully defined before moving forward.

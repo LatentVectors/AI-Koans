@@ -1,0 +1,36 @@
+---
+description: Python coding standards for the Boondock project
+globs: ["**/*.py"]
+---
+
+# Python Standards
+
+## Type Hints
+
+- Use modern Python 3.12+ type hint syntax
+- Use lowercase builtins: `dict`, `list`, `tuple`, `set` — never `Dict`, `List`, `Tuple`, `Set` from `typing`
+- Use union syntax: `str | None` — never `Optional[str]`
+- Do not import `Optional`, `Dict`, `List`, `Tuple`, `Set`, or `Union` from `typing`
+- Use the most specific type in function signatures (e.g., Pydantic models over generic `dict`)
+
+## Data Validation
+
+- Use Pydantic models over TypedDict for all structured data
+- Access fields with dot notation (`model.field`), not `.get()`
+- Use `pydantic-settings` for configuration classes
+
+## Docstrings
+
+- Use Google-style docstrings for all public functions and classes
+- Include `Args:`, `Returns:`, and `Raises:` sections as applicable
+
+## Logging
+
+- Use Loguru for all logging — never use the `logging` stdlib module
+- Import as `from loguru import logger`
+
+## General
+
+- Line length: 88 characters (Ruff default)
+- Use `pathlib.Path` over `os.path` for file operations
+- Prefer f-strings over `.format()` or `%` formatting
