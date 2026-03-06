@@ -1,5 +1,7 @@
 # AI Koans
 
+**[→ Live site: https://latentvectors.github.io/AI-Koans/](https://latentvectors.github.io/AI-Koans/)**
+
 An experiment exploring how LLM responses drift as conversational context fills up.
 
 Different LLMs are posed the same question repeatedly until their context window is full. Embeddings track how responses change over time, using the first response as a baseline. The results are plotted to visualize semantic drift, response length, and lexical diversity across models.
