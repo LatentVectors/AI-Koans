@@ -215,7 +215,7 @@ def analyze_all(
     db_path: Path | str,
     output_dir: Path | str,
 ) -> None:
-    """Scan all completed conversations and run analysis for each.
+    """Scan all conversations with turns and run analysis for each.
 
     Skips a conversation if its analysis file already exists and the
     conversation file has not been modified since the analysis was written.
@@ -242,9 +242,9 @@ def analyze_all(
             logger.warning(f"Could not load {conv_path.name}: {e}")
             continue
 
-        if conversation.metadata.status != "completed":
+        if not conversation.turns:
             logger.debug(
-                f"Skipping {conv_path.name} (status={conversation.metadata.status})"
+                f"Skipping {conv_path.name} (no turns present)"
             )
             skipped += 1
             continue
@@ -313,7 +313,7 @@ def compute_tfidf_unique_words(
     for path in sorted(data_dir.glob("*.json")):
         try:
             convo = Conversation.load(path)
-            if convo.metadata.status != "completed":
+            if not convo.turns:
                 continue
             eh = convo.metadata.experiment_hash or convo.metadata.question_hash
             by_experiment.setdefault(eh, []).append(convo)
@@ -415,7 +415,7 @@ def compute_all_latencies(
     data_dir: Path | str,
     output_dir: Path | str,
 ) -> None:
-    """Compute and write latency data for all completed conversations."""
+    """Compute and write latency data for all conversations with turns."""
     data_dir = Path(data_dir)
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -425,7 +425,7 @@ def compute_all_latencies(
             convo = Conversation.load(path)
         except Exception:
             continue
-        if convo.metadata.status != "completed":
+        if not convo.turns:
             continue
 
         meta = convo.metadata

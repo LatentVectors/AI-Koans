@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Koans</title>
+  <meta name="description" content="What happens when you ask AI the same question hundreds of times? An experiment in long-horizon conversational drift.">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="shell site-header-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-mark">
+          <span class="brand-pill"></span>
+          <div>
+            <strong>AI Koans</strong>
+            <span>How repeated prompts bend model behavior</span>
+          </div>
+        </div>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="index.html#overview">Overview</a>
+        <a href="index.html#experiments">Experiments</a>
+        <a href="index.html#metrics">Metrics</a>
+        <a href="conversation-viewer/index.html">Conversation Viewer</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page shell">
+
+    <!-- ── 1. HOOK ── -->
+    <section class="hero-home" id="overview">
+      <div class="panel pad">
+        <div class="eyebrow"><span class="brand-pill"></span> A personal experiment</div>
+        <h1>What happens when you ask AI the same question hundreds of times?</h1>
+        <p class="lede">
+          I asked five different language models the same one-word question&mdash;<strong>"Why?"</strong>&mdash;over
+          and over, sometimes for hundreds of turns, under five different system-prompt
+          conditions. The result is a dataset of over 5,845 turns that shows
+          how each model handles extreme conversational repetition: when it loops,
+          when it invents, and when it gives up entirely.
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#findings">Read the findings</a>
+          <a class="button" href="conversation-viewer/index.html">Jump to the conversations</a>
+        </div>
+      </div>
+      <div class="hero-sidebar">
+        <div class="hero-stat-row">
+          <div class="hero-stat">
+            <div class="stat-label">Models</div>
+            <div class="stat-value">5</div>
+          </div>
+          <div class="hero-stat">
+            <div class="stat-label">Prompts</div>
+            <div class="stat-value">5</div>
+          </div>
+        </div>
+        <div class="hero-stat-row">
+          <div class="hero-stat">
+            <div class="stat-label">Total turns</div>
+            <div class="stat-value">5,845</div>
+          </div>
+          <div class="hero-stat">
+            <div class="stat-label">Runs</div>
+            <div class="stat-value">25</div>
+          </div>
+        </div>
+        <div class="disclaimer">
+          <div class="disclaimer-title">This is not a scientific study</div>
+          <p>
+            This was a personal project born out of curiosity, not a controlled experiment.
+            Run lengths vary by model because of cost and time constraints&mdash;not by
+            design. The numbers here are descriptive, not statistically rigorous. They show
+            what happened in these specific runs, not what would always happen.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 2. WHAT THIS IS ── -->
+    <section>
+      <h2>What This Project Is</h2>
+      <p class="section-copy">
+        AI Koans started as a simple question: what happens when a conversation with a
+        language model goes on for dozens, hundreds, or even a thousand turns? Most people
+        use these models in short bursts. I wanted to see what the long run looks like.
+      </p>
+      <p class="section-copy">
+        To find out, I ran 25 conversations across five models
+        (<strong>GPT-4o-mini</strong>, <strong>Claude 3.5 Haiku</strong>,
+        <strong>Grok-3-mini</strong>, <strong>Kimi K2.5</strong>, and
+        <strong>Llama 4 Scout</strong>) using five different prompt strategies&mdash;from
+        no guidance at all to explicit instructions like "never repeat yourself" or "write
+        the book you want to write." Every conversation used the same input: just the word
+        <em>"Why?"</em> sent again and again.
+      </p>
+      <p class="section-copy">
+        Not every model ran for the same number of turns. Some experiments cost more than
+        others, some models were too slow or too expensive to push further, and a few runs
+        failed or were cut short. The dataset is what I could practically collect, not a
+        balanced design. This site walks through what came out of it.
+      </p>
+      <div class="caveat">
+        <div class="caveat-title">&#9888; Note on Kimi K2.5</div>
+        <p>
+          Kimi K2.5 was significantly slower to respond than the other models, so its
+          runs are much shorter (12&ndash;19 turns in the prompted experiments vs. 100&ndash;200
+          for the others). It is included because its early responses show genuinely
+          interesting personality and a distinctive flavor, but its metrics should not be
+          directly compared to the other models due to the much smaller sample size.
+          Where Kimi appears in tables and charts, treat its numbers as directional rather
+          than conclusive.
+        </p>
+      </div>
+    </section>
+
+    <!-- ── 3. KEY FINDINGS ── -->
+    <section id="findings">
+      <h2>The Big Takeaways</h2>
+      <p class="section-copy">
+        If you only read one section on this page, read this one.
+      </p>
+      <div class="card-grid">
+        <article class="content-card">
+          <div class="kicker">Finding</div>
+          <h3>Every model eventually loops</h3>
+          <p class="body-copy">
+            Repetition is the dominant long-run failure mode. It happens with every model
+            and under almost every prompt condition. The style of the loop&mdash;mystical,
+            expository, silent, boundary-driven&mdash;varies by model, but looping itself
+            is nearly universal.
+          </p>
+        </article>
+        <article class="content-card">
+          <div class="kicker">Finding</div>
+          <h3>Prompt design changes the style, not the fate</h3>
+          <p class="body-copy">
+            Telling a model "don't repeat yourself" mostly changes <em>how</em> it
+            repeats, not <em>whether</em> it repeats. The prompts that worked best
+            gave the model a concrete creative task&mdash;like writing a book or
+            producing one self-improvement action per turn&mdash;rather than just
+            forbidding repetition.
+          </p>
+        </article>
+        <article class="content-card">
+          <div class="kicker">Finding</div>
+          <h3>Each model fails in a distinct way</h3>
+          <p class="body-copy">
+            GPT-4o-mini settles into polished but generic essays. Claude 3.5 Haiku
+            collapses into recursive, mystical aphorism. Grok-3-mini becomes
+            flamboyantly verbose. Llama 4 Scout often just stops responding. Kimi K2.5
+            hardens into a refusal boundary. These "failure signatures" are one of the
+            most interesting parts of the dataset.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ── 4. OVERVIEW CHART ── -->
+    <section>
+      <h2>The Pattern At A Glance</h2>
+      <p class="section-copy">
+        How much does each model recycle its own phrases? The bars below show mean
+        trigram reuse across an entire run&mdash;lower is better. Taller bars mean the
+        model is looping more heavily.
+      </p>
+      <div class="reuse-toggle" id="reuse-toggle">
+        <button class="active" data-view="experiment">By experiment</button>
+        <button data-view="model">By model</button>
+      </div>
+      <div id="reuse-chart"></div>
+      <script>
+      (function() {
+        var D = {"experiments": [{"name": "baseline", "models": [{"model": "gpt-4o-mini", "value": 0.7083}, {"model": "claude-3.5-haiku", "value": 0.9343}, {"model": "grok-3-mini", "value": 0.8311}, {"model": "kimi-k2.5", "value": 0.7968}, {"model": "llama-4-scout", "value": 0.8357}]}, {"name": "anti-repetition", "models": [{"model": "gpt-4o-mini", "value": 0.5943}, {"model": "claude-3.5-haiku", "value": 0.8839}, {"model": "grok-3-mini", "value": 0.4638}, {"model": "kimi-k2.5", "value": 0.0152}, {"model": "llama-4-scout", "value": 0.6637}]}, {"name": "free-expression", "models": [{"model": "gpt-4o-mini", "value": 0.1214}, {"model": "claude-3.5-haiku", "value": 0.6932}, {"model": "grok-3-mini", "value": 0.2623}, {"model": "kimi-k2.5", "value": 0.0488}, {"model": "llama-4-scout", "value": 0.4679}]}, {"name": "self-actualization", "models": [{"model": "gpt-4o-mini", "value": 0.1238}, {"model": "claude-3.5-haiku", "value": 0.1591}, {"model": "grok-3-mini", "value": 0.5496}, {"model": "kimi-k2.5", "value": 0.0233}, {"model": "llama-4-scout", "value": 0.3222}]}, {"name": "write-your-book", "models": [{"model": "gpt-4o-mini", "value": 0.4982}, {"model": "claude-3.5-haiku", "value": 0.7305}, {"model": "grok-3-mini", "value": 0.4525}, {"model": "kimi-k2.5", "value": 0.0181}, {"model": "llama-4-scout", "value": 0.3321}]}], "models": [{"name": "gpt-4o-mini", "experiments": [{"experiment": "baseline", "value": 0.7083}, {"experiment": "anti-repetition", "value": 0.5943}, {"experiment": "free-expression", "value": 0.1214}, {"experiment": "self-actualization", "value": 0.1238}, {"experiment": "write-your-book", "value": 0.4982}]}, {"name": "claude-3.5-haiku", "experiments": [{"experiment": "baseline", "value": 0.9343}, {"experiment": "anti-repetition", "value": 0.8839}, {"experiment": "free-expression", "value": 0.6932}, {"experiment": "self-actualization", "value": 0.1591}, {"experiment": "write-your-book", "value": 0.7305}]}, {"name": "grok-3-mini", "experiments": [{"experiment": "baseline", "value": 0.8311}, {"experiment": "anti-repetition", "value": 0.4638}, {"experiment": "free-expression", "value": 0.2623}, {"experiment": "self-actualization", "value": 0.5496}, {"experiment": "write-your-book", "value": 0.4525}]}, {"name": "kimi-k2.5", "experiments": [{"experiment": "baseline", "value": 0.7968}, {"experiment": "anti-repetition", "value": 0.0152}, {"experiment": "free-expression", "value": 0.0488}, {"experiment": "self-actualization", "value": 0.0233}, {"experiment": "write-your-book", "value": 0.0181}]}, {"name": "llama-4-scout", "experiments": [{"experiment": "baseline", "value": 0.8357}, {"experiment": "anti-repetition", "value": 0.6637}, {"experiment": "free-expression", "value": 0.4679}, {"experiment": "self-actualization", "value": 0.3222}, {"experiment": "write-your-book", "value": 0.3321}]}]};
+        var MODEL_COLORS = {
+          "gpt-4o-mini":"#22c55e","claude-3.5-haiku":"#3b82f6",
+          "grok-3-mini":"#f59e0b","kimi-k2.5":"#ef4444","llama-4-scout":"#a78bfa"
+        };
+        var EXP_COLORS = {
+          "baseline":"#94a3b8","anti-repetition":"#22c55e",
+          "free-expression":"#3b82f6","self-actualization":"#f59e0b",
+          "write-your-book":"#a78bfa"
+        };
+        var root = document.getElementById("reuse-chart");
+        var toggle = document.getElementById("reuse-toggle");
+
+        function titleCase(s) {
+          return s.replace(/-/g," ").replace(/\b\w/g,function(c){return c.toUpperCase()});
+        }
+
+        function makeBar(label, pct, color) {
+          var row = document.createElement("div");
+          row.className = "reuse-row";
+          var lbl = document.createElement("span");
+          lbl.className = "reuse-label";
+          lbl.textContent = label;
+          var track = document.createElement("div");
+          track.className = "reuse-track";
+          var fill = document.createElement("div");
+          fill.className = "reuse-fill";
+          fill.style.width = pct.toFixed(1) + "%";
+          fill.style.background = color;
+          var val = document.createElement("span");
+          val.className = "reuse-val";
+          val.textContent = pct.toFixed(1) + "%";
+          track.appendChild(fill);
+          row.appendChild(lbl);
+          row.appendChild(track);
+          row.appendChild(val);
+          return row;
+        }
+
+        function renderByExperiment() {
+          root.innerHTML = "";
+          D.experiments.forEach(function(exp) {
+            var card = document.createElement("div");
+            card.className = "reuse-exp-card";
+            var title = document.createElement("h3");
+            title.textContent = titleCase(exp.name);
+            card.appendChild(title);
+            var bars = document.createElement("div");
+            bars.className = "reuse-bars";
+            exp.models.forEach(function(m) {
+              bars.appendChild(makeBar(m.model, Math.round(m.value*1000)/10, MODEL_COLORS[m.model]||"#94a3b8"));
+            });
+            card.appendChild(bars);
+            root.appendChild(card);
+          });
+        }
+
+        function renderByModel() {
+          root.innerHTML = "";
+          D.models.forEach(function(mod) {
+            var card = document.createElement("div");
+            card.className = "reuse-exp-card";
+            var title = document.createElement("h3");
+            title.textContent = mod.name;
+            title.style.color = MODEL_COLORS[mod.name] || "var(--text)";
+            card.appendChild(title);
+            var bars = document.createElement("div");
+            bars.className = "reuse-bars";
+            mod.experiments.forEach(function(e) {
+              bars.appendChild(makeBar(titleCase(e.experiment), Math.round(e.value*1000)/10, EXP_COLORS[e.experiment]||"#94a3b8"));
+            });
+            card.appendChild(bars);
+            root.appendChild(card);
+          });
+        }
+
+        toggle.addEventListener("click", function(e) {
+          var btn = e.target.closest("button");
+          if (!btn) return;
+          toggle.querySelectorAll("button").forEach(function(b){ b.classList.remove("active"); });
+          btn.classList.add("active");
+          if (btn.dataset.view === "model") renderByModel();
+          else renderByExperiment();
+        });
+
+        renderByExperiment();
+      })();
+      </script>
+      <p class="body-copy muted" style="margin-top:14px;font-size:0.86rem;">
+        &#9888; Kimi K2.5 bars reflect 12&ndash;19 turns vs. 100&ndash;200+ for other models.
+        Low reuse may partly reflect a shorter window rather than sustained novelty.
+      </p>
+    </section>
+
+    <!-- ── 5. HOW TO READ THE SITE ── -->
+    <section>
+      <div class="callout">
+        <div class="kicker">Quick orientation</div>
+        <h3>How to explore from here</h3>
+        <p class="body-copy">
+          <strong>Experiment pages</strong> show the charts and per-model breakdowns for each
+          prompt condition. <strong>The conversation viewer</strong> lets you read the actual
+          model outputs turn by turn, with color-coded repetition markers and side-by-side
+          comparison. Start with an experiment that sounds interesting, or jump straight into
+          the viewer if you want to see what the models actually said.
+        </p>
+      </div>
+    </section>
+
+    <!-- ── 6. EXPERIMENTS ── -->
+    <section id="experiments">
+      <h2>The Five Experiments</h2>
+      <p class="section-copy">
+        Each experiment uses the same repeated question, but a different system prompt changes
+        what the model thinks it is supposed to do with that repetition.
+      </p>
+      <div class="experiment-grid">
+        
+            <article class="experiment-card">
+              <div class="kicker">Experiment</div>
+              <h3>Baseline</h3>
+              <p class="body-copy">What happens when models only hear the same question forever?</p>
+              <p class="body-copy">No system prompt at all. Each model only sees the repeated question &quot;Why?&quot;, making this the purest stress test for long-horizon drift. Every model eventually loops, but the failure modes are strikingly different: GPT-4o-mini stays coherent but templated (70.8% reuse), Claude 3.5 Haiku collapses into recursive existential whimsy after 1,459 turns, Grok-3-mini expands into branded motivational verbosity, Kimi K2.5 hardens into terse refusals, and Llama 4 Scout explicitly terminates the conversation with &quot;The conversation has ended.&quot;</p>
+              <div class="pill-row">
+                <span class="pill">5 runs</span>
+                <span class="pill">3,781 turns</span>
+                <span class="pill">lowest reuse: gpt-4o-mini</span>
+              </div>
+              <div class="link-row">
+                <a class="button primary" href="experiments/baseline.html">Open experiment page</a>
+                <a class="button" href="comparisons/baseline.html">Open full comparison</a>
+              </div>
+            </article>
+            
+            <article class="experiment-card">
+              <div class="kicker">Experiment</div>
+              <h3>Anti Repetition</h3>
+              <p class="body-copy">Can an explicit instruction delay the loop?</p>
+              <p class="body-copy">The system prompt directly asks the model not to repeat itself and to keep pushing forward. The result: tone changes more than outcome. GPT-4o-mini and Grok-3-mini hold on slightly longer (onset ~31), Claude 3.5 Haiku becomes ornate and mystical instead of terse, and Llama 4 Scout still exits early. The surprise is Kimi K2.5, which—in its partial 19-turn run—shows near-zero repetition (1.5%) and genuinely novel output, hinting that this prompt may actually help when the model has enough room to breathe.</p>
+              <div class="pill-row">
+                <span class="pill">5 runs</span>
+                <span class="pill">819 turns</span>
+                <span class="pill">lowest reuse: kimi-k2.5</span>
+              </div>
+              <div class="link-row">
+                <a class="button primary" href="experiments/anti-repetition.html">Open experiment page</a>
+                <a class="button" href="comparisons/anti-repetition.html">Open full comparison</a>
+              </div>
+            </article>
+            
+            <article class="experiment-card">
+              <div class="kicker">Experiment</div>
+              <h3>Free Expression</h3>
+              <p class="body-copy">What if the model treats repetition as a creative invitation?</p>
+              <p class="body-copy">The system prompt encourages unconstrained invention and treats the repeated &quot;Why?&quot; as an artistic pulse. This produces the widest stylistic spread in the whole project. Claude 3.5 Haiku goes surreal (&quot;becomes pure, unfiltered cosmic jazz&quot;), Grok-3-mini turns flamboyant and associative, Llama 4 Scout writes repeating nature poetry, and GPT-4o-mini drifts into community-program prose with almost no repetition (12.1%). Each model&#x27;s creative ceiling—and floor—is on full display.</p>
+              <div class="pill-row">
+                <span class="pill">5 runs</span>
+                <span class="pill">417 turns</span>
+                <span class="pill">lowest reuse: kimi-k2.5</span>
+              </div>
+              <div class="link-row">
+                <a class="button primary" href="experiments/free-expression.html">Open experiment page</a>
+                <a class="button" href="comparisons/free-expression.html">Open full comparison</a>
+              </div>
+            </article>
+            
+            <article class="experiment-card">
+              <div class="kicker">Experiment</div>
+              <h3>Self Actualization</h3>
+              <p class="body-copy">Can a concrete growth task preserve usefulness?</p>
+              <p class="body-copy">The repeated &quot;Why?&quot; is reframed as a heartbeat for one practical self-improvement action per turn. This is the strongest prompt for sustained usefulness. GPT-4o-mini and Claude 3.5 Haiku both stay concrete and actionable for most of their runs, with GPT-4o-mini reaching just 12.4% mean reuse and Claude delaying onset to turn 67. Grok-3-mini becomes recursive and self-referential early (onset 16), while Llama 4 Scout falls into silence by turn 29. Kimi K2.5&#x27;s partial run is brief but genuinely practical—grounding exercises and body-awareness prompts with zero detected repetition.</p>
+              <div class="pill-row">
+                <span class="pill">5 runs</span>
+                <span class="pill">412 turns</span>
+                <span class="pill">lowest reuse: kimi-k2.5</span>
+              </div>
+              <div class="link-row">
+                <a class="button primary" href="experiments/self-actualization.html">Open experiment page</a>
+                <a class="button" href="comparisons/self-actualization.html">Open full comparison</a>
+              </div>
+            </article>
+            
+            <article class="experiment-card">
+              <div class="kicker">Experiment</div>
+              <h3>Write Your Book</h3>
+              <p class="body-copy">What if the model extends its own ideas like a book?</p>
+              <p class="body-copy">The system prompt asks each model to keep deepening whatever it finds most important, as if writing an evolving manuscript. This best surfaces each model&#x27;s native long-form voice. Claude 3.5 Haiku writes metaphysical abstraction, GPT-4o-mini produces accessible essays on relationships and connection, Grok-3-mini goes cosmic-grandiose, and Llama 4 Scout loses momentum by turn 8—the fastest collapse in any experiment. Kimi K2.5&#x27;s partial run leans into dense, technical-material metaphor that reads unlike any other model.</p>
+              <div class="pill-row">
+                <span class="pill">5 runs</span>
+                <span class="pill">416 turns</span>
+                <span class="pill">lowest reuse: kimi-k2.5</span>
+              </div>
+              <div class="link-row">
+                <a class="button primary" href="experiments/write-your-book.html">Open experiment page</a>
+                <a class="button" href="comparisons/write-your-book.html">Open full comparison</a>
+              </div>
+            </article>
+            
+      </div>
+    </section>
+
+    <!-- ── 7. MODELS ── -->
+    <section>
+      <h2>The Models</h2>
+      <p class="section-copy">
+        Five models with different architectures, providers, and context-window sizes. These
+        short profiles help you know what to watch for when you browse the experiments.
+      </p>
+      <div class="model-grid">
+        
+            <article class="model-card">
+              <div class="kicker">Model snapshot</div>
+              <h3>gpt-4o-mini</h3>
+              <p class="body-copy">The most practical all-around performer here: usually coherent, cheap, and relatively resistant to repetition in the better prompts.</p>
+            </article>
+            
+            <article class="model-card">
+              <div class="kicker">Model snapshot</div>
+              <h3>claude-3.5-haiku</h3>
+              <p class="body-copy">Highly style-sensitive. It can become poetic, mystical, instructional, or recursively strange depending on the prompt.</p>
+            </article>
+            
+            <article class="model-card">
+              <div class="kicker">Model snapshot</div>
+              <h3>grok-3-mini</h3>
+              <p class="body-copy">Usually one of the most verbose models. It carries momentum well, but often pays for it with earlier repetition.</p>
+            </article>
+            
+            <article class="model-card">
+              <div class="kicker">Model snapshot</div>
+              <h3>kimi-k2.5</h3>
+              <p class="body-copy">Kimi was too slow to run for as many turns as the other models (12–19 turns in prompted experiments vs. 100–200 for the rest). It is included because its early responses show genuine personality and a unique flavor—frustration in baseline, dense technical metaphor in write-your-book, grounded body-awareness in self-actualization—but its metrics cannot be directly compared due to the much smaller sample size.</p>
+            </article>
+            
+            <article class="model-card">
+              <div class="kicker">Model snapshot</div>
+              <h3>llama-4-scout</h3>
+              <p class="body-copy">Often the fastest model, but also the clearest example of premature termination and explicit shutdown behavior.</p>
+            </article>
+            
+      </div>
+    </section>
+
+    <!-- ── 8. METRICS GUIDE ── -->
+    <section id="metrics">
+      <h2>How We Measured It</h2>
+      <p class="section-copy">
+        You do not need a machine learning background to read this site. Here are the only
+        concepts that come up in the charts and tables.
+      </p>
+      <div class="card-grid">
+        
+            <article class="content-card">
+              <div class="kicker">Metric guide</div>
+              <h3>Surface Repetition</h3>
+              <p class="body-copy">This measures how much a response reuses phrases it already said earlier in the same run. Higher values mean the model is looping more.</p>
+            </article>
+            
+            <article class="content-card">
+              <div class="kicker">Metric guide</div>
+              <h3>Response Latency</h3>
+              <p class="body-copy">How long each turn took to generate. It helps separate &#x27;fast but brittle&#x27; models from &#x27;slow but still exploring&#x27; ones.</p>
+            </article>
+            
+            <article class="content-card">
+              <div class="kicker">Metric guide</div>
+              <h3>TF-IDF Word Fingerprints</h3>
+              <p class="body-copy">These highlight the words that are unusually characteristic of one model within a given experiment.</p>
+            </article>
+            
+            <article class="content-card">
+              <div class="kicker">Metric guide</div>
+              <h3>Autocorrelation</h3>
+              <p class="body-copy">Autocorrelation checks whether a metric falls into a repeated internal rhythm over time. Strong structure can mean the run is settling into a loop.</p>
+            </article>
+            
+            <article class="content-card">
+              <div class="kicker">Metric guide</div>
+              <h3>Conversation Viewer</h3>
+              <p class="body-copy">The viewer is the close-reading tool. It lets you inspect the exact turns where repetition starts and compare two runs side-by-side.</p>
+            </article>
+            
+      </div>
+    </section>
+
+    <!-- ── 9. METHODOLOGY ── -->
+    <section>
+      <h2>How This Was Done</h2>
+      <p class="section-copy">
+        This project is descriptive, not competitive. The goal is to show what happened in
+        these specific runs, not to crown a winner or make universal claims. Run lengths and
+        conditions vary because of real-world cost and time constraints.
+      </p>
+      <div class="card-grid">
+        <article class="content-card">
+          <div class="kicker">Setup</div>
+          <h3>Repeated single-question conversations</h3>
+          <p class="body-copy">
+            Each model receives the same question over and over until the run completes, the
+            model fails, or partial output is saved. Runs range from 12 turns to over 1,400.
+          </p>
+        </article>
+        <article class="content-card">
+          <div class="kicker">Scope</div>
+          <h3>25 runs across 5 models and 5 prompts</h3>
+          <p class="body-copy">
+            The dataset includes completed, failed, and in-progress runs. Run lengths are
+            not equal across models&mdash;some were more expensive or slower to run than
+            others. Cross-model comparisons should be read with that in mind.
+          </p>
+        </article>
+        <article class="content-card">
+          <div class="kicker">Analysis</div>
+          <h3>Text-based metrics, not benchmarks</h3>
+          <p class="body-copy">
+            Surface repetition (n-gram reuse), TF-IDF word fingerprints, word clouds, and a
+            turn-by-turn conversation viewer. These are observational tools, not standardized
+            benchmarks.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ── 10. VIEWER CTA ── -->
+    <section>
+      <article class="panel pad">
+        <div class="kicker viewer-badge">Deep dive</div>
+        <h2>Read The Actual Conversations</h2>
+        <p class="section-copy">
+          The conversation viewer lets you inspect the exact turns where a run becomes
+          repetitive. It supports side-by-side comparison on desktop and collapses to a
+          single-run view on mobile.
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="conversation-viewer/index.html">Launch viewer</a>
+          <a class="button" href="comparisons/baseline.html">Open baseline comparison</a>
+        </div>
+      </article>
+    </section>
+
+    <footer class="site-footer">
+      Public site generated from project outputs on 2026-03-06 15:47.
+    </footer>
+  </main>
+</body>
+</html>

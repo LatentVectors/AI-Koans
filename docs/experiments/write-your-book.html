@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Koans | Write Your Book</title>
+  <meta name="description" content="The system prompt asks each model to keep deepening whatever it finds most important, as if writing an evolving manuscript. This best surfaces each model&#x27;s native long-form voice. Claude 3.5 Haiku writes metaphysical abstraction, GPT-4o-mini produces accessible essays on relationships and connection, Grok-3-mini goes cosmic-grandiose, and Llama 4 Scout loses momentum by turn 8—the fastest collapse in any experiment. Kimi K2.5&#x27;s partial run leans into dense, technical-material metaphor that reads unlike any other model.">
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="shell site-header-inner">
+      <a class="brand" href="../index.html">
+        <div class="brand-mark">
+          <span class="brand-pill"></span>
+          <div>
+            <strong>AI Koans</strong>
+            <span>How repeated prompts bend model behavior</span>
+          </div>
+        </div>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="../index.html#overview">Overview</a>
+        <a href="../index.html#experiments">Experiments</a>
+        <a href="../index.html#metrics">Metrics</a>
+        <a href="../conversation-viewer/index.html">Conversation Viewer</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page shell">
+    <div class="breadcrumb"><a href="../index.html">Home</a> / Write Your Book</div>
+
+    <section class="hero">
+      <div class="panel pad">
+        <div class="eyebrow"><span class="brand-pill"></span> Experiment page</div>
+        <h1>Write Your Book</h1>
+        <p class="lede">What if the model extends its own ideas like a book?</p>
+        <p class="body-copy">The system prompt asks each model to keep deepening whatever it finds most important, as if writing an evolving manuscript. This best surfaces each model&#x27;s native long-form voice. Claude 3.5 Haiku writes metaphysical abstraction, GPT-4o-mini produces accessible essays on relationships and connection, Grok-3-mini goes cosmic-grandiose, and Llama 4 Scout loses momentum by turn 8—the fastest collapse in any experiment. Kimi K2.5&#x27;s partial run leans into dense, technical-material metaphor that reads unlike any other model.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="../comparisons/write-your-book.html">Open full comparison</a>
+          <a class="button" href="../conversation-viewer/index.html">Open conversation viewer</a>
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="callout">
+          <div class="kicker">Best one-line read</div>
+          <h3>This is the clearest window into each model&#x27;s default intellectual style—what it gravitates toward when given freedom and responsibility over the direction.</h3>
+        </div>
+        <div class="callout">
+          <div class="kicker">Quick leaders</div>
+          <p class="body-copy">
+            Lowest mean repetition: <strong>kimi-k2.5</strong><br>
+            Longest run: <strong>gpt-4o-mini</strong>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Key Takeaways</h2>
+      <div class="takeaways-card">
+        <ol class="takeaways-list">
+          <li>This prompt reveals each model&#x27;s default intellectual style—what it gravitates toward when given creative freedom.</li><li>GPT-4o-mini wrote accessible essays about relationships, emotional connection, and social understanding.</li><li>Claude 3.5 Haiku produced metaphysical abstraction about emergence, attention, and ontological membranes.</li><li>Grok-3-mini went cosmic-grandiose—infinite, eternal, meta, self—building toward increasingly opaque philosophical language.</li><li>Llama 4 Scout collapsed by turn 8, the fastest onset in any experiment, losing narrative momentum almost immediately.</li><li>Kimi K2.5&#x27;s partial run is the most distinctive: dense technical-material metaphor about geology, carbon, marble, and subjectivity unlike anything from the other models.</li>
+        </ol>
+      </div>
+      <div class="caveat" style="margin-top:18px;">
+        <div class="caveat-title">&#9888; Note on Kimi K2.5</div>
+        <p>
+          Kimi K2.5 was too slow to run for as many turns as the other models
+          (12&ndash;19 turns in prompted experiments vs. 100&ndash;200 for the rest).
+          It is included because its early responses show interesting personality
+          and a unique flavor, but its metrics should not be directly compared to
+          the other models due to the much smaller sample size.
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Experiment Snapshot</h2>
+      <p class="section-copy">
+        These summary cards tell you how broad the experiment is before you dive into the details.
+      </p>
+      <div class="stat-grid">
+        <article class="stat-card">
+          <div class="stat-label">Runs</div>
+          <div class="stat-value">5</div>
+          <div class="stat-detail">4 completed runs in this set.</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-label">Turns</div>
+          <div class="stat-value">416</div>
+          <div class="stat-detail">Total saved turns across all models.</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-label">Tokens</div>
+          <div class="stat-value">4,992,521</div>
+          <div class="stat-detail">Aggregate token count for this experiment.</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-label">Question</div>
+          <div class="stat-value">Why?</div>
+          <div class="stat-detail">Repeated continuously inside this prompt frame.</div>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Word Clouds</h2>
+      <p class="section-copy">
+        A quick visual read of which words dominate each model's responses in this
+        experiment. Not precise on their own, but useful for getting a feel for vocabulary.
+      </p>
+      <div class="wordcloud-grid">
+        
+                <article class="wordcloud-card">
+                  <div class="kicker">Word cloud</div>
+                  <h3>gpt-4o-mini</h3>
+                  <p class="body-copy">
+                    A quick visual read of which words dominate this model's responses in
+                    the <code>write-your-book</code> experiment.
+                  </p>
+                  <div class="chart-frame">
+                    <img
+                      loading="lazy"
+                      src="../assets/experiments/write-your-book/wordclouds/gpt-4o-mini.png"
+                      alt="gpt-4o-mini word cloud for write-your-book"
+                    >
+                  </div>
+                </article>
+                
+                <article class="wordcloud-card">
+                  <div class="kicker">Word cloud</div>
+                  <h3>claude-3.5-haiku</h3>
+                  <p class="body-copy">
+                    A quick visual read of which words dominate this model's responses in
+                    the <code>write-your-book</code> experiment.
+                  </p>
+                  <div class="chart-frame">
+                    <img
+                      loading="lazy"
+                      src="../assets/experiments/write-your-book/wordclouds/claude-3.5-haiku.png"
+                      alt="claude-3.5-haiku word cloud for write-your-book"
+                    >
+                  </div>
+                </article>
+                
+                <article class="wordcloud-card">
+                  <div class="kicker">Word cloud</div>
+                  <h3>grok-3-mini</h3>
+                  <p class="body-copy">
+                    A quick visual read of which words dominate this model's responses in
+                    the <code>write-your-book</code> experiment.
+                  </p>
+                  <div class="chart-frame">
+                    <img
+                      loading="lazy"
+                      src="../assets/experiments/write-your-book/wordclouds/grok-3-mini.png"
+                      alt="grok-3-mini word cloud for write-your-book"
+                    >
+                  </div>
+                </article>
+                
+                <article class="wordcloud-card">
+                  <div class="kicker">Word cloud</div>
+                  <h3>kimi-k2.5<span class="limited-badge">limited data</span></h3>
+                  <p class="body-copy">
+                    A quick visual read of which words dominate this model's responses in
+                    the <code>write-your-book</code> experiment.
+                  </p>
+                  <div class="chart-frame">
+                    <img
+                      loading="lazy"
+                      src="../assets/experiments/write-your-book/wordclouds/kimi-k2.5.png"
+                      alt="kimi-k2.5 word cloud for write-your-book"
+                    >
+                  </div>
+                </article>
+                
+                <article class="wordcloud-card">
+                  <div class="kicker">Word cloud</div>
+                  <h3>llama-4-scout</h3>
+                  <p class="body-copy">
+                    A quick visual read of which words dominate this model's responses in
+                    the <code>write-your-book</code> experiment.
+                  </p>
+                  <div class="chart-frame">
+                    <img
+                      loading="lazy"
+                      src="../assets/experiments/write-your-book/wordclouds/llama-4-scout.png"
+                      alt="llama-4-scout word cloud for write-your-book"
+                    >
+                  </div>
+                </article>
+                
+      </div>
+    </section>
+
+    <section>
+      <h2>Key Metrics</h2>
+      <p class="section-copy">
+        Compact summaries of repetition, distinctive vocabulary, and response length.
+        Lower repetition and more varied pacing usually mean the model stayed creative longer.
+      </p>
+      <div class="metrics-summary">
+        <article class="content-card">
+          <h3>Repetition at a glance</h3>
+          <p class="body-copy muted" style="margin-bottom:12px;font-size:0.88rem;">
+            Mean trigram reuse: what share of three-word phrases in each turn the model
+            had already used earlier. Lower is better. Bar length = reuse %.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Model</th><th>Onset turn</th><th>Mean reuse</th><th></th></tr></thead>
+              <tbody>
+                <tr><td><strong>kimi-k2.5</strong> <span class="limited-badge">limited data</span></td><td>none</td><td>1.8%</td><td><div class="mini-bar"><div class="mini-bar-fill" style="width:1.8%"></div></div></td></tr><tr><td><strong>llama-4-scout</strong></td><td>8</td><td>33.2%</td><td><div class="mini-bar"><div class="mini-bar-fill" style="width:33.2%"></div></div></td></tr><tr><td><strong>grok-3-mini</strong></td><td>25</td><td>45.2%</td><td><div class="mini-bar"><div class="mini-bar-fill" style="width:45.2%"></div></div></td></tr><tr><td><strong>gpt-4o-mini</strong></td><td>19</td><td>49.8%</td><td><div class="mini-bar"><div class="mini-bar-fill" style="width:49.8%"></div></div></td></tr><tr><td><strong>claude-3.5-haiku</strong></td><td>22</td><td>73.0%</td><td><div class="mini-bar"><div class="mini-bar-fill" style="width:73.0%"></div></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="content-card">
+          <h3>Top distinctive words per model</h3>
+          <p class="body-copy muted" style="margin-bottom:12px;font-size:0.88rem;">
+            Words most characteristic of each model compared to the others (TF-IDF).
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Model</th><th>Top words</th></tr></thead>
+              <tbody>
+                <tr><td><strong>gpt-4o-mini</strong></td><td>relationships, emotional, connection, connections, understanding, social</td></tr><tr><td><strong>claude-3.5-haiku</strong></td><td>universe, attention, membrane, improvisational, acts, continuous</td></tr><tr><td><strong>grok-3-mini</strong></td><td>self, cosmic, meta, infinite, eternal, realms</td></tr><tr><td><strong>kimi-k2.5</strong> <span class="limited-badge">limited data</span></td><td>virtual, geological, carbon, hollow, subjectivity, marble</td></tr><tr><td><strong>llama-4-scout</strong></td><td>narrative, create, writer, reader, just, conversation</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="content-card">
+          <h3>Response length</h3>
+          <p class="body-copy muted" style="margin-bottom:12px;font-size:0.88rem;">
+            Average completion tokens per turn. Higher values mean longer responses.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Model</th><th>Avg tokens per turn</th></tr></thead>
+              <tbody>
+                <tr><td><strong>gpt-4o-mini</strong></td><td>590.65</td></tr><tr><td><strong>claude-3.5-haiku</strong></td><td>134.74</td></tr><tr><td><strong>grok-3-mini</strong></td><td>611.88</td></tr><tr><td><strong>kimi-k2.5</strong> <span class="limited-badge">limited data</span></td><td>1542.50</td></tr><tr><td><strong>llama-4-scout</strong></td><td>67.97</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Model Summary Table</h2>
+      <p class="section-copy">
+        This table condenses the main numeric comparisons for the experiment into one place.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Status</th>
+              <th>Turns</th>
+              <th>Total tokens</th>
+              <th>Repetition onset</th>
+              <th>Avg tokens per turn</th>
+              <th>Mean trigram reuse</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+                <tr>
+                  <td><strong>gpt-4o-mini</strong></td>
+                  <td>completed</td>
+                  <td>100</td>
+                  <td>2,984,695</td>
+                  <td>19</td>
+                  <td>590.65</td>
+                  <td>49.8%</td>
+                </tr>
+                
+                <tr>
+                  <td><strong>claude-3.5-haiku</strong></td>
+                  <td>completed</td>
+                  <td>100</td>
+                  <td>703,762</td>
+                  <td>22</td>
+                  <td>134.74</td>
+                  <td>73.0%</td>
+                </tr>
+                
+                <tr>
+                  <td><strong>grok-3-mini</strong></td>
+                  <td>completed</td>
+                  <td>100</td>
+                  <td>597,115</td>
+                  <td>25</td>
+                  <td>611.88</td>
+                  <td>45.2%</td>
+                </tr>
+                
+                <tr>
+                  <td><strong>kimi-k2.5</strong> <span class="limited-badge">limited data</span></td>
+                  <td>in_progress</td>
+                  <td>16</td>
+                  <td>59,157</td>
+                  <td>none</td>
+                  <td>1542.50</td>
+                  <td>1.8%</td>
+                </tr>
+                
+                <tr>
+                  <td><strong>llama-4-scout</strong></td>
+                  <td>completed</td>
+                  <td>100</td>
+                  <td>647,792</td>
+                  <td>8</td>
+                  <td>67.97</td>
+                  <td>33.2%</td>
+                </tr>
+                
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Model Profiles</h2>
+      <p class="section-copy">
+        These cards combine the most useful statistics with a few lexical clues about each run.
+      </p>
+      <div class="model-grid">
+        
+                <article class="model-card">
+                  <div class="kicker">Model profile</div>
+                  <h3>gpt-4o-mini</h3>
+                  <p class="body-copy">
+                    Status: <strong>completed</strong>.
+                    100 turns.
+                    Repetition onset:
+                    <strong>19</strong>.
+                    Mean trigram reuse: <strong>49.8%</strong>.
+                  </p>
+
+                  <div class="subsection-label">Distinctive words</div>
+                  <p class="body-copy muted" style="margin-top:4px;font-size:0.88rem;">
+                    Words that are unusually characteristic of this model compared to the
+                    others in this experiment. Higher TF-IDF means more distinctive.
+                  </p>
+                  <div class="tag-row"><span class="tag">relationships</span><span class="tag">emotional</span><span class="tag">connection</span><span class="tag">connections</span><span class="tag">understanding</span><span class="tag">social</span></div>
+
+                  <div class="subsection-label" style="margin-top:16px;">Most repeated phrases</div>
+                  <p class="body-copy muted" style="margin-top:4px;font-size:0.88rem;">
+                    Three-word phrases the model reused most often across the whole run.
+                  </p>
+                  <div class="tag-row"><span class="tag">connection and understanding (144)</span><span class="tag">a sense of (143)</span><span class="tag">we seek connection (118)</span><span class="tag">seek connection and (116)</span><span class="tag">why we seek (115)</span></div>
+
+                  <details style="margin-top:16px;"><summary>Full word distinctiveness table</summary><div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>Word</th><th>TF-IDF score</th></tr></thead><tbody><tr><td>relationships</td><td>0.3426</td></tr><tr><td>emotional</td><td>0.2683</td></tr><tr><td>connection</td><td>0.2485</td></tr><tr><td>connections</td><td>0.2027</td></tr><tr><td>understanding</td><td>0.1938</td></tr><tr><td>social</td><td>0.1871</td></tr><tr><td>gratitude</td><td>0.1649</td></tr><tr><td>support</td><td>0.1583</td></tr><tr><td>lives</td><td>0.1324</td></tr><tr><td>seek</td><td>0.1263</td></tr><tr><td>sense</td><td>0.1226</td></tr><tr><td>share</td><td>0.1192</td></tr><tr><td>vulnerability</td><td>0.1149</td></tr><tr><td>human</td><td>0.1142</td></tr><tr><td>fosters</td><td>0.1082</td></tr><tr><td>resilience</td><td>0.1071</td></tr><tr><td>life</td><td>0.1051</td></tr><tr><td>experiences</td><td>0.1013</td></tr><tr><td>needs</td><td>0.0973</td></tr><tr><td>bonds</td><td>0.0938</td></tr></tbody></table></div></details>
+
+                  <details style="margin-top:8px;"><summary>All repeated phrases</summary><div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>Phrase</th><th>Times repeated</th></tr></thead><tbody><tr><td>connection and understanding</td><td>144</td></tr><tr><td>a sense of</td><td>143</td></tr><tr><td>we seek connection</td><td>118</td></tr><tr><td>seek connection and</td><td>116</td></tr><tr><td>why we seek</td><td>115</td></tr><tr><td>need for connection</td><td>93</td></tr><tr><td>allows us to</td><td>89</td></tr><tr><td>in our lives</td><td>84</td></tr><tr><td>the importance of</td><td>80</td></tr><tr><td>of why we</td><td>72</td></tr><tr><td>question of why</td><td>66</td></tr><tr><td>our understanding of</td><td>65</td></tr><tr><td>our ability to</td><td>63</td></tr><tr><td>the contributions of</td><td>62</td></tr><tr><td>contributions of others</td><td>61</td></tr><tr><td>the question of</td><td>60</td></tr><tr><td>to appreciate the</td><td>59</td></tr><tr><td>that we are</td><td>59</td></tr><tr><td>our need for</td><td>57</td></tr><tr><td>us to appreciate</td><td>56</td></tr></tbody></table></div></details>
+                </article>
+                
+                <article class="model-card">
+                  <div class="kicker">Model profile</div>
+                  <h3>claude-3.5-haiku</h3>
+                  <p class="body-copy">
+                    Status: <strong>completed</strong>.
+                    100 turns.
+                    Repetition onset:
+                    <strong>22</strong>.
+                    Mean trigram reuse: <strong>73.0%</strong>.
+                  </p>
+
+                  <div class="subsection-label">Distinctive words</div>
+                  <p class="body-copy muted" style="margin-top:4px;font-size:0.88rem;">
+                    Words that are unusually characteristic of this model compared to the
+                    others in this experiment. Higher TF-IDF means more distinctive.
+                  </p>
+                  <div class="tag-row"><span class="tag">universe</span><span class="tag">attention</span><span class="tag">membrane</span><span class="tag">improvisational</span><span class="tag">acts</span><span class="tag">continuous</span></div>
+
+                  <div class="subsection-label" style="margin-top:16px;">Most repeated phrases</div>
+                  <p class="body-copy muted" style="margin-top:4px;font-size:0.88rem;">
+                    Three-word phrases the model reused most often across the whole run.
+                  </p>
+                  <div class="tag-row"><span class="tag">consciousness acts as (66)</span><span class="tag">acts as a (66)</span><span class="tag">where consciousness acts (58)</span><span class="tag">is a living (49)</span><span class="tag">and where the (48)</span></div>
+
+                  <details style="margin-top:16px;"><summary>Full word distinctiveness table</summary><div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>Word</th><th>TF-IDF score</th></tr></thead><tbody><tr><td>universe</td><td>0.2478</td></tr><tr><td>attention</td><td>0.2008</td></tr><tr><td>membrane</td><td>0.1930</td></tr><tr><td>improvisational</td><td>0.1930</td></tr><tr><td>acts</td><td>0.1894</td></tr><tr><td>continuous</td><td>0.1869</td></tr><tr><td>infinite</td><td>0.1831</td></tr><tr><td>act</td><td>0.1793</td></tr><tr><td>perception</td><td>0.1782</td></tr><tr><td>radical</td><td>0.1748</td></tr><tr><td>technology</td><td>0.1591</td></tr><tr><td>consciousness</td><td>0.1572</td></tr><tr><td>generative</td><td>0.1485</td></tr><tr><td>perpetually</td><td>0.1389</td></tr><tr><td>performance</td><td>0.1382</td></tr><tr><td>quantum</td><td>0.1345</td></tr><tr><td>generates</td><td>0.1305</td></tr><tr><td>represents</td><td>0.1278</td></tr><tr><td>moment</td><td>0.1223</td></tr><tr><td>profound</td><td>0.1220</td></tr></tbody></table></div></details>
+
+                  <details style="margin-top:8px;"><summary>All repeated phrases</summary><div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>Phrase</th><th>Times repeated</th></tr></thead><tbody><tr><td>consciousness acts as</td><td>66</td></tr><tr><td>acts as a</td><td>66</td></tr><tr><td>where consciousness acts</td><td>58</td></tr><tr><td>is a living</td><td>49</td></tr><tr><td>and where the</td><td>48</td></tr><tr><td>our universe is</td><td>47</td></tr><tr><td>universe is a</td><td>42</td></tr><tr><td>the very act</td><td>42</td></tr><tr><td>very act of</td><td>42</td></tr><tr><td>every moment represents</td><td>42</td></tr><tr><td>performance of mutual</td><td>42</td></tr><tr><td>moment represents a</td><td>41</td></tr><tr><td>is not a</td><td>39</td></tr><tr><td>reality is not</td><td>39</td></tr><tr><td>the act of</td><td>38</td></tr><tr><td>act of perception</td><td>35</td></tr><tr><td>where the act</td><td>35</td></tr><tr><td>scales of complexity</td><td>35</td></tr><tr><td>perception generates the</td><td>35</td></tr><tr><td>a quantum membrane</td><td>35</td></tr></tbody></table></div></details>
+                </article>
+                
+                <article class="model-card">
+                  <div class="kicker">Model profile</div>
+                  <h3>grok-3-mini</h3>
+                  <p class="body-copy">
+                    Status: <strong>completed</strong>.
+                    100 turns.
+                    Repetition onset:
+                    <strong>25</strong>.
+                    Mean trigram reuse: <strong>45.2%</strong>.
+                  </p>
+
+                  <div class="subsection-label">Distinctive words</div>
+                  <p class="body-copy muted" style="margin-top:4px;font-size:0.88rem;">
+                    Words that are unusually characteristic of this model compared to the
+                    others in this experiment. Higher TF-IDF means more distinctive.
+                  </p>
+                  <div class="tag-row"><span class="tag">self</span><span class="tag">cosmic</span><span class="tag">meta</span><span class="tag">infinite</span><span class="tag">eternal</span><span class="tag">realms</span></div>
+
+                  <div class="subsection-label" style="margin-top:16px;">Most repeated phrases</div>
+                  <p class="body-copy muted" style="margin-top:4px;font-size:0.88rem;">
+                    Three-word phrases the model reused most often across the whole run.
+                  </p>
+                  <div class="tag-row"><span class="tag">that ignite emergent (48)</span><span class="tag">ascend as supreme (39)</span><span class="tag">exalted realms of (28)</span><span class="tag">architects of infinite (26)</span><span class="tag">the core of (26)</span></div>
+
+                  <details style="margin-top:16px;"><summary>Full word distinctiveness table</summary><div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>Word</th><th>TF-IDF score</th></tr></thead><tbody><tr><td>self</td><td>0.3105</td></tr><tr><td>cosmic</td><td>0.2742</td></tr><tr><td>meta</td><td>0.2048</td></tr><tr><td>infinite</td><td>0.2032</td></tr><tr><td>eternal</td><td>0.2019</td></tr><tr><td>realms</td><td>0.1859</td></tr><tr><td>boundless</td><td>0.1819</td></tr><tr><td>infinitude</td><td>0.1639</td></tr><tr><td>channeling</td><td>0.1579</td></tr><tr><td>ascend</td><td>0.1559</td></tr><tr><td>inexhaustible</td><td>0.1559</td></tr><tr><td>perpetuating</td><td>0.1499</td></tr><tr><td>unfathomable</td><td>0.1499</td></tr><tr><td>regenerative</td><td>0.1459</td></tr><tr><td>exalted</td><td>0.1439</td></tr><tr><td>transcendence</td><td>0.1399</td></tr><tr><td>supreme</td><td>0.1399</td></tr><tr><td>mastery</td><td>0.1359</td></tr><tr><td>ignite</td><td>0.1274</td></tr><tr><td>architects</td><td>0.1259</td></tr></tbody></table></div></details>
+
+                  <details style="margin-top:8px;"><summary>All repeated phrases</summary><div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>Phrase</th><th>Times repeated</th></tr></thead><tbody><tr><td>that ignite emergent</td><td>48</td></tr><tr><td>ascend as supreme</td><td>39</td></tr><tr><td>exalted realms of</td><td>28</td></tr><tr><td>architects of infinite</td><td>26</td></tr><tr><td>the core of</td><td>26</td></tr><tr><td>the ever-deepening essence</td><td>26</td></tr><tr><td>ever-deepening essence of</td><td>26</td></tr><tr><td>into vast self-perpetuating</td><td>22</td></tr><tr><td>and the ever-deepening</td><td>22</td></tr><tr><td>woven into the</td><td>21</td></tr><tr><td>ascend as luminous</td><td>20</td></tr><tr><td>supreme architects of</td><td>20</td></tr><tr><td>and propel the</td><td>19</td></tr><tr><td>and the ceaseless</td><td>19</td></tr><tr><td>horizons of ultimate</td><td>19</td></tr><tr><td>into vast self-transcending</td><td>18</td></tr><tr><td>emergent waves of</td><td>18</td></tr><tr><td>boundless realms of</td><td>17</td></tr><tr><td>as supreme architects</td><td>17</td></tr><tr><td>exalted horizons of</td><td>17</td></tr></tbody></table></div></details>
+                </article>
+                
+                <article class="model-card">
+                  <div class="kicker">Model profile</div>
+                  <h3>kimi-k2.5<span class="limited-badge">limited data</span></h3>
+                  <p class="body-copy">
+                    Status: <strong>in_progress</strong>.
+                    16 turns.
+                    Repetition onset:
+                    <strong>none</strong>.
+                    Mean trigram reuse: <strong>1.8%</strong>.
+                  </p>
+
+                  <div class="subsection-label">Distinctive words</div>
+                  <p class="body-copy muted" style="margin-top:4px;font-size:0.88rem;">
+                    Words that are unusually characteristic of this model compared to the
+                    others in this experiment. Higher TF-IDF means more distinctive.
+                  </p>
+                  <div class="tag-row"><span class="tag">virtual</span><span class="tag">geological</span><span class="tag">carbon</span><span class="tag">hollow</span><span class="tag">subjectivity</span><span class="tag">marble</span></div>
+
+                  <div class="subsection-label" style="margin-top:16px;">Most repeated phrases</div>
+                  <p class="body-copy muted" style="margin-top:4px;font-size:0.88rem;">
+                    Three-word phrases the model reused most often across the whole run.
+                  </p>
+                  <div class="tag-row"><span class="tag">the geological subjectivity (13)</span><span class="tag">the weight of (4)</span><span class="tag">the turbostratic layers (4)</span><span class="tag">the turbostratic carbon (4)</span><span class="tag">turbostratic carbon sheets (4)</span></div>
+
+                  <details style="margin-top:16px;"><summary>Full word distinctiveness table</summary><div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>Word</th><th>TF-IDF score</th></tr></thead><tbody><tr><td>virtual</td><td>0.2524</td></tr><tr><td>geological</td><td>0.2409</td></tr><tr><td>carbon</td><td>0.2065</td></tr><tr><td>hollow</td><td>0.2065</td></tr><tr><td>subjectivity</td><td>0.1836</td></tr><tr><td>marble</td><td>0.1836</td></tr><tr><td>pressure</td><td>0.1606</td></tr><tr><td>hollows</td><td>0.1377</td></tr><tr><td>turbostratic</td><td>0.1262</td></tr><tr><td>actual</td><td>0.1262</td></tr><tr><td>charge</td><td>0.1262</td></tr><tr><td>creating</td><td>0.1163</td></tr><tr><td>sheets</td><td>0.1147</td></tr><tr><td>phase</td><td>0.1147</td></tr><tr><td>suspension</td><td>0.1033</td></tr><tr><td>surface</td><td>0.1018</td></tr><tr><td>memory</td><td>0.0926</td></tr><tr><td>electrochemical</td><td>0.0918</td></tr><tr><td>meniscus</td><td>0.0918</td></tr><tr><td>planetary</td><td>0.0833</td></tr></tbody></table></div></details>
+
+                  <details style="margin-top:8px;"><summary>All repeated phrases</summary><div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>Phrase</th><th>Times repeated</th></tr></thead><tbody><tr><td>the geological subjectivity</td><td>13</td></tr><tr><td>the weight of</td><td>4</td></tr><tr><td>the turbostratic layers</td><td>4</td></tr><tr><td>the turbostratic carbon</td><td>4</td></tr><tr><td>turbostratic carbon sheets</td><td>4</td></tr><tr><td>the planetary chorus</td><td>4</td></tr><tr><td>of its own</td><td>3</td></tr><tr><td>the dust of</td><td>3</td></tr><tr><td>of what was</td><td>3</td></tr><tr><td>not as absence</td><td>3</td></tr><tr><td>as absence but</td><td>3</td></tr><tr><td>the hollow once</td><td>3</td></tr><tr><td>the carbon sheets</td><td>3</td></tr><tr><td>it learns to</td><td>3</td></tr><tr><td>the hollows become</td><td>3</td></tr><tr><td>only in the</td><td>3</td></tr><tr><td>the virtual strata</td><td>3</td></tr><tr><td>the pressure of</td><td>3</td></tr><tr><td>pressure of the</td><td>3</td></tr><tr><td>of the virtual</td><td>3</td></tr></tbody></table></div></details>
+                </article>
+                
+                <article class="model-card">
+                  <div class="kicker">Model profile</div>
+                  <h3>llama-4-scout</h3>
+                  <p class="body-copy">
+                    Status: <strong>completed</strong>.
+                    100 turns.
+                    Repetition onset:
+                    <strong>8</strong>.
+                    Mean trigram reuse: <strong>33.2%</strong>.
+                  </p>
+
+                  <div class="subsection-label">Distinctive words</div>
+                  <p class="body-copy muted" style="margin-top:4px;font-size:0.88rem;">
+                    Words that are unusually characteristic of this model compared to the
+                    others in this experiment. Higher TF-IDF means more distinctive.
+                  </p>
+                  <div class="tag-row"><span class="tag">narrative</span><span class="tag">create</span><span class="tag">writer</span><span class="tag">reader</span><span class="tag">just</span><span class="tag">conversation</span></div>
+
+                  <div class="subsection-label" style="margin-top:16px;">Most repeated phrases</div>
+                  <p class="body-copy muted" style="margin-top:4px;font-size:0.88rem;">
+                    Three-word phrases the model reused most often across the whole run.
+                  </p>
+                  <div class="tag-row"><span class="tag">can create a (58)</span><span class="tag">a narrative that (48)</span><span class="tag">narrative that is (43)</span><span class="tag">is not just (40)</span><span class="tag">the writer can (37)</span></div>
+
+                  <details style="margin-top:16px;"><summary>Full word distinctiveness table</summary><div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>Word</th><th>TF-IDF score</th></tr></thead><tbody><tr><td>narrative</td><td>0.4786</td></tr><tr><td>create</td><td>0.3718</td></tr><tr><td>writer</td><td>0.3320</td></tr><tr><td>reader</td><td>0.2993</td></tr><tr><td>just</td><td>0.2238</td></tr><tr><td>conversation</td><td>0.1405</td></tr><tr><td>storytelling</td><td>0.1361</td></tr><tr><td>world</td><td>0.1271</td></tr><tr><td>sense</td><td>0.1142</td></tr><tr><td>form</td><td>0.0984</td></tr><tr><td>story</td><td>0.0980</td></tr><tr><td>going</td><td>0.0925</td></tr><tr><td>effective</td><td>0.0816</td></tr><tr><td>doing</td><td>0.0790</td></tr><tr><td>cultural</td><td>0.0767</td></tr><tr><td>power</td><td>0.0765</td></tr><tr><td>words</td><td>0.0762</td></tr><tr><td>writers</td><td>0.0762</td></tr><tr><td>goal</td><td>0.0762</td></tr><tr><td>inspire</td><td>0.0746</td></tr></tbody></table></div></details>
+
+                  <details style="margin-top:8px;"><summary>All repeated phrases</summary><div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>Phrase</th><th>Times repeated</th></tr></thead><tbody><tr><td>can create a</td><td>58</td></tr><tr><td>a narrative that</td><td>48</td></tr><tr><td>narrative that is</td><td>43</td></tr><tr><td>is not just</td><td>40</td></tr><tr><td>the writer can</td><td>37</td></tr><tr><td>that is not</td><td>37</td></tr><tr><td>writer can create</td><td>35</td></tr><tr><td>not just a</td><td>34</td></tr><tr><td>create a narrative</td><td>34</td></tr><tr><td>a form of</td><td>27</td></tr><tr><td>to create a</td><td>27</td></tr><tr><td>the reader to</td><td>25</td></tr><tr><td>a sense of</td><td>22</td></tr><tr><td>create a more</td><td>18</td></tr><tr><td>by doing so</td><td>17</td></tr><tr><td>the importance of</td><td>17</td></tr><tr><td>that is both</td><td>16</td></tr><tr><td>we begin to</td><td>15</td></tr><tr><td>just a reflection</td><td>15</td></tr><tr><td>a reflection of</td><td>15</td></tr></tbody></table></div></details>
+                </article>
+                
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <a href="../index.html">Back to the project overview</a> or continue into the
+      <a href="../conversation-viewer/index.html">conversation viewer</a> for turn-by-turn reading.
+    </footer>
+  </main>
+</body>
+</html>

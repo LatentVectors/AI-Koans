@@ -453,6 +453,28 @@ def repetition(
 
 
 # ---------------------------------------------------------------------------
+# trigram-reuse command
+# ---------------------------------------------------------------------------
+
+
+@app.command("trigram-reuse")
+def trigram_reuse(
+    output_dir: Path = typer.Option(
+        Path("output"),
+        "--output-dir",
+        help="Directory containing repetition output and destination for comparison chart.",
+    ),
+) -> None:
+    """Generate a side-by-side mean trigram reuse comparison chart."""
+    from ai_koans.plotting import plot_mean_trigram_reuse_comparison
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    logger.info("Generating mean trigram reuse comparison chart …")
+    plot_mean_trigram_reuse_comparison(output_dir)
+    logger.info("Done.")
+
+
+# ---------------------------------------------------------------------------
 # stats command
 # ---------------------------------------------------------------------------
 

@@ -408,7 +408,7 @@ def plot_wordcloud_single(
 
 
 def plot_all_wordclouds(data_dir: Path, output_dir: Path) -> None:
-    """Generate word clouds for every completed conversation in *data_dir*."""
+    """Generate word clouds for every conversation with turns in *data_dir*."""
     data_dir = Path(data_dir)
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -417,13 +417,13 @@ def plot_all_wordclouds(data_dir: Path, output_dir: Path) -> None:
     for path in sorted(data_dir.glob("*.json")):
         try:
             convo = Conversation.load(path)
-            if convo.metadata.status == "completed":
+            if convo.turns:
                 conversations.append(convo)
         except Exception:
             continue
 
     if not conversations:
-        logger.warning("No completed conversations found in {}", data_dir)
+        logger.warning("No conversations with turns found in {}", data_dir)
         return
 
     generated = 0
@@ -504,7 +504,7 @@ def plot_latency(data_dir: Path, output_dir: Path) -> None:
             convo = Conversation.load(path)
         except Exception:
             continue
-        if convo.metadata.status != "completed" or len(convo.turns) < 2:
+        if len(convo.turns) < 2:
             continue
 
         from ai_koans.analysis import compute_latency
@@ -633,7 +633,7 @@ def plot_autocorrelation(output_dir: Path, data_dir: Path | None = None) -> None
                 convo = Conversation.load(path)
             except Exception:
                 continue
-            if convo.metadata.status != "completed" or len(convo.turns) < 5:
+            if len(convo.turns) < 5:
                 continue
 
             meta = convo.metadata
@@ -771,6 +771,128 @@ def plot_repetition(output_dir: Path) -> None:
             fig.tight_layout()
             out_path = output_dir / f"{experiment_name}_semantic_repetition.png"
             _save_figure(fig, out_path)
+
+
+# ---------------------------------------------------------------------------
+# Mean trigram reuse comparison
+# ---------------------------------------------------------------------------
+
+
+def plot_mean_trigram_reuse_comparison(output_dir: Path) -> Path | None:
+    """Plot mean trigram reuse in two side-by-side comparison views.
+
+    Left subplot:
+        Compare the same model across experiments.
+
+    Right subplot:
+        Compare models within each experiment.
+    """
+    output_dir = Path(output_dir)
+    rep_files = sorted(output_dir.glob("*_repetition.json"))
+    if not rep_files:
+        logger.warning("No repetition files found in {}", output_dir)
+        return None
+
+    preferred_order = {
+        "baseline": 0,
+        "anti-repetition": 1,
+        "free-expression": 2,
+        "self-actualization": 3,
+        "write-your-book": 4,
+    }
+
+    by_experiment: dict[str, dict[str, float]] = {}
+    for path in rep_files:
+        data = json.loads(path.read_text())
+        model_slug = data.get("model_slug")
+        experiment_hash = data.get("experiment_hash", "")
+        experiment_name = get_experiment_name(experiment_hash)
+        surface = data.get("surface_per_turn", [])
+        ratios = [s.get("surface_ratio_3gram", 0.0) for s in surface]
+        if not model_slug or not ratios:
+            continue
+        by_experiment.setdefault(experiment_name, {})[model_slug] = float(
+            np.mean(ratios)
+        )
+
+    if not by_experiment:
+        logger.warning("No trigram reuse data found in {}", output_dir)
+        return None
+
+    experiments = sorted(
+        by_experiment.keys(),
+        key=lambda name: preferred_order.get(name, 999),
+    )
+    models = sorted({
+        model_slug
+        for model_data in by_experiment.values()
+        for model_slug in model_data
+    })
+
+    y_max = max(
+        reuse
+        for model_data in by_experiment.values()
+        for reuse in model_data.values()
+    )
+    y_limit = min(1.0, y_max * 1.1 if y_max > 0 else 1.0)
+
+    fig, axes = plt.subplots(1, 2, figsize=(18, 7), sharey=True)
+
+    # Left: each line is a model across experiments
+    ax = axes[0]
+    for i, model_slug in enumerate(models):
+        y_vals = [
+            by_experiment.get(experiment_name, {}).get(model_slug, np.nan)
+            for experiment_name in experiments
+        ]
+        ax.plot(
+            experiments,
+            y_vals,
+            marker="o",
+            linewidth=1.8,
+            color=_model_color(i),
+            label=model_slug,
+        )
+
+    ax.set_title("Mean Trigram Reuse by Model Across Experiments")
+    ax.set_xlabel("Experiment")
+    ax.set_ylabel("Mean Trigram Reuse")
+    ax.set_ylim(0, y_limit)
+    ax.grid(True, axis="y", alpha=0.3)
+    ax.tick_params(axis="x", rotation=20)
+    ax.legend(loc="best", fontsize="small")
+
+    # Right: grouped bars of models within each experiment
+    ax = axes[1]
+    x = np.arange(len(experiments))
+    width = 0.8 / max(len(models), 1)
+    for i, model_slug in enumerate(models):
+        y_vals = [
+            by_experiment.get(experiment_name, {}).get(model_slug, np.nan)
+            for experiment_name in experiments
+        ]
+        ax.bar(
+            x + (i - (len(models) - 1) / 2) * width,
+            y_vals,
+            width=width,
+            color=_model_color(i),
+            label=model_slug,
+        )
+
+    ax.set_title("Mean Trigram Reuse Within Each Experiment")
+    ax.set_xlabel("Experiment")
+    ax.set_xticks(x)
+    ax.set_xticklabels(experiments, rotation=20)
+    ax.set_ylim(0, y_limit)
+    ax.grid(True, axis="y", alpha=0.3)
+    ax.legend(loc="best", fontsize="small")
+
+    fig.suptitle("Mean Trigram Reuse Comparison", fontsize=14)
+    fig.tight_layout()
+
+    out_path = output_dir / "mean_trigram_reuse_comparison.png"
+    _save_figure(fig, out_path)
+    return out_path
 
 
 # ---------------------------------------------------------------------------

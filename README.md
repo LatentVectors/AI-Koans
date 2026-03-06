@@ -78,3 +78,37 @@ For each question, four comparison plots are generated in `output/`:
 - **Response length** — completion tokens vs. turn number
 - **Lexical diversity (per-turn)** — unique stems per turn
 - **Lexical diversity (cumulative)** — cumulative unique stems over time
+
+## Website
+
+The repo can also generate a static public website in `docs/` that wraps the analysis outputs in a beginner-friendly project site and includes the conversation viewer.
+
+```bash
+# Build the static site
+python3 scripts/build_project_site.py
+
+# Preview it locally
+python3 -m http.server 8767 --directory docs
+```
+
+Open `http://127.0.0.1:8767/` to browse the site locally.
+
+### Free Deployment
+
+The lowest-hassle free hosting option for this repo is **GitHub Pages**:
+
+1. Commit the generated `docs/` site to your repository.
+2. In GitHub, open `Settings -> Pages`.
+3. Set the source to `Deploy from a branch`.
+4. Choose the `main` branch and the `/docs` folder.
+5. Save the settings.
+
+After that, every push to `main` that updates `docs/` will automatically redeploy the public site.
+
+### Updating The Site
+
+When you generate new analysis outputs, rebuild the website before committing:
+
+```bash
+python3 scripts/build_project_site.py
+```

@@ -125,7 +125,7 @@ def generate_all_comparisons(
             convo = Conversation.load(path)
         except Exception:
             continue
-        if convo.metadata.status != "completed":
+        if not convo.turns:
             continue
         eh = convo.metadata.experiment_hash or convo.metadata.question_hash
         by_experiment.setdefault(eh, []).append(convo)

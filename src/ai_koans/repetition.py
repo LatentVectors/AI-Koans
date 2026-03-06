@@ -243,7 +243,7 @@ def analyze_all_repetition(
     output_dir: Path | str,
     db_path: Path | str | None = None,
 ) -> None:
-    """Run repetition analysis for all completed conversations."""
+    """Run repetition analysis for all conversations with turns."""
     data_dir = Path(data_dir)
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -253,7 +253,7 @@ def analyze_all_repetition(
             convo = Conversation.load(path)
         except Exception:
             continue
-        if convo.metadata.status != "completed":
+        if not convo.turns:
             continue
 
         meta = convo.metadata

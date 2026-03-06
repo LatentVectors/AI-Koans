@@ -36,6 +36,9 @@ class ConversationMetadata(BaseModel):
     model_slug: str
     question: str
     question_hash: str
+    experiment_hash: str | None = None  # hash of question+system_prompt; used for filenames
+    system_prompt: str | None = None
+    max_turns: int | None = None
     status: Literal["in_progress", "completed", "failed"]
     started_at: str
     completed_at: str | None = None
