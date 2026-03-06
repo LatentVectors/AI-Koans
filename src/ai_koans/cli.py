@@ -37,6 +37,21 @@ def converse(
     data_dir: Path = typer.Option(
         Path("data"), "--data-dir", help="Directory for conversation JSON files."
     ),
+    system_prompt: Optional[str] = typer.Option(
+        None,
+        "--system-prompt",
+        help="Optional system prompt to prepend to the conversation.",
+    ),
+    max_turns: Optional[int] = typer.Option(
+        None,
+        "--max-turns",
+        help="Maximum number of turns (default: run until context fills).",
+    ),
+    max_concurrent: Optional[int] = typer.Option(
+        None,
+        "--max-concurrent",
+        help="Max models running at once (default: all). Use 1-2 to reduce rate limits.",
+    ),
 ) -> None:
     """Run the conversation loop for one or more models against a question."""
     from rich.console import Console
@@ -44,7 +59,11 @@ def converse(
     from rich.table import Table
     from rich.text import Text
 
-    from ai_koans.config import MODEL_REGISTRY, get_model_by_slug, get_question_hash
+    from ai_koans.config import (
+        MODEL_REGISTRY,
+        get_experiment_hash,
+        get_model_by_slug,
+    )
     from ai_koans.conversation import run_conversations
 
     console = Console()
@@ -58,14 +77,22 @@ def converse(
     else:
         model_slugs = [m.model_slug for m in MODEL_REGISTRY]
 
-    question_hash = get_question_hash(question)
+    experiment_hash = get_experiment_hash(question, system_prompt)
     data_dir.mkdir(parents=True, exist_ok=True)
 
     console.print(f'\n[bold]Question:[/bold] "{question}"')
-    console.print(
-        f"[dim]Hash: {question_hash} | Models: {', '.join(model_slugs)} "
-        f"| Temperature: {temperature}[/dim]\n"
-    )
+    info_parts = [
+        f"Hash: {experiment_hash}",
+        f"Models: {', '.join(model_slugs)}",
+        f"Temperature: {temperature}",
+    ]
+    if system_prompt:
+        info_parts.append("System prompt: yes")
+    if max_turns is not None:
+        info_parts.append(f"Max turns: {max_turns}")
+    if max_concurrent is not None:
+        info_parts.append(f"Max concurrent: {max_concurrent}")
+    console.print(f"[dim]{' | '.join(info_parts)}[/dim]\n")
 
     # -- Per-model progress state ---------------------------------------------
 
@@ -142,19 +169,26 @@ def converse(
 
     # -- Run conversations with live progress ---------------------------------
 
-    with Live(
-        _build_table(), console=console, refresh_per_second=4
-    ) as live_ctx:
-        live_display = live_ctx
-        results = asyncio.run(
-            run_conversations(
-                model_slugs=model_slugs,
-                question=question,
-                temperature=temperature,
-                data_dir=data_dir,
-                progress_callback=_progress_callback,
+    logger.disable("ai_koans")
+    try:
+        with Live(
+            _build_table(), console=console, refresh_per_second=4
+        ) as live_ctx:
+            live_display = live_ctx
+            results = asyncio.run(
+                run_conversations(
+                    model_slugs=model_slugs,
+                    question=question,
+                    temperature=temperature,
+                    data_dir=data_dir,
+                    progress_callback=_progress_callback,
+                    system_prompt=system_prompt,
+                    max_turns=max_turns,
+                    max_concurrent=max_concurrent,
+                )
             )
-        )
+    finally:
+        logger.enable("ai_koans")
 
     # -- Completion summary ---------------------------------------------------
 
@@ -262,4 +296,212 @@ def plot(
     output_dir.mkdir(parents=True, exist_ok=True)
     logger.info("Generating plots from {}", output_dir)
     plot_all(output_dir, data_dir=data_dir)
+    logger.info("Done.")
+
+
+# ---------------------------------------------------------------------------
+# wordcloud command
+# ---------------------------------------------------------------------------
+
+
+@app.command()
+def wordcloud(
+    data_dir: Path = typer.Option(
+        Path("data"),
+        "--data-dir",
+        help="Directory containing conversation JSON files.",
+    ),
+    output_dir: Path = typer.Option(
+        Path("output"),
+        "--output-dir",
+        help="Directory for word cloud image output.",
+    ),
+) -> None:
+    """Generate word clouds for all completed conversations."""
+    from ai_koans.plotting import plot_all_wordclouds
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    logger.info("Generating word clouds …")
+    plot_all_wordclouds(data_dir, output_dir)
+    logger.info("Done.")
+
+
+# ---------------------------------------------------------------------------
+# tfidf command
+# ---------------------------------------------------------------------------
+
+
+@app.command()
+def tfidf(
+    data_dir: Path = typer.Option(
+        Path("data"),
+        "--data-dir",
+        help="Directory containing conversation JSON files.",
+    ),
+    output_dir: Path = typer.Option(
+        Path("output"),
+        "--output-dir",
+        help="Directory for TF-IDF output files and plots.",
+    ),
+) -> None:
+    """Compute TF-IDF to find unique words per model and per turn."""
+    from ai_koans.analysis import compute_tfidf_unique_words
+    from ai_koans.plotting import plot_tfidf_by_model
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    logger.info("Computing TF-IDF …")
+    compute_tfidf_unique_words(data_dir, output_dir)
+    plot_tfidf_by_model(output_dir)
+    logger.info("Done.")
+
+
+# ---------------------------------------------------------------------------
+# latency command
+# ---------------------------------------------------------------------------
+
+
+@app.command()
+def latency(
+    data_dir: Path = typer.Option(
+        Path("data"),
+        "--data-dir",
+        help="Directory containing conversation JSON files.",
+    ),
+    output_dir: Path = typer.Option(
+        Path("output"),
+        "--output-dir",
+        help="Directory for latency output.",
+    ),
+) -> None:
+    """Compute and plot response latency over time."""
+    from ai_koans.analysis import compute_all_latencies
+    from ai_koans.plotting import plot_latency
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    logger.info("Computing latency …")
+    compute_all_latencies(data_dir, output_dir)
+    plot_latency(data_dir, output_dir)
+    logger.info("Done.")
+
+
+# ---------------------------------------------------------------------------
+# autocorrelation command
+# ---------------------------------------------------------------------------
+
+
+@app.command()
+def autocorrelation(
+    output_dir: Path = typer.Option(
+        Path("output"),
+        "--output-dir",
+        help="Directory containing analysis JSON files and destination for plots.",
+    ),
+    data_dir: Path = typer.Option(
+        Path("data"),
+        "--data-dir",
+        help="Directory containing conversation JSON files.",
+    ),
+) -> None:
+    """Plot autocorrelation of cosine similarity and response length."""
+    from ai_koans.plotting import plot_autocorrelation
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    logger.info("Generating autocorrelation plots …")
+    plot_autocorrelation(output_dir, data_dir=data_dir)
+    logger.info("Done.")
+
+
+# ---------------------------------------------------------------------------
+# repetition command
+# ---------------------------------------------------------------------------
+
+
+@app.command()
+def repetition(
+    data_dir: Path = typer.Option(
+        Path("data"),
+        "--data-dir",
+        help="Directory containing conversation JSON files.",
+    ),
+    output_dir: Path = typer.Option(
+        Path("output"),
+        "--output-dir",
+        help="Directory for repetition output.",
+    ),
+    db_path: Path = typer.Option(
+        Path("data/embeddings.db"),
+        "--db-path",
+        help="Path to the embeddings SQLite database (for semantic analysis).",
+    ),
+) -> None:
+    """Detect surface (n-gram) and semantic repetition onset."""
+    from ai_koans.plotting import plot_repetition
+    from ai_koans.repetition import analyze_all_repetition
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    effective_db = db_path if db_path.exists() else None
+    if effective_db is None:
+        logger.warning(
+            "Embeddings DB not found at {}; "
+            "semantic analysis will be skipped. Run 'koans embed' first.",
+            db_path,
+        )
+    logger.info("Analysing repetition …")
+    analyze_all_repetition(data_dir, output_dir, db_path=effective_db)
+    plot_repetition(output_dir)
+    logger.info("Done.")
+
+
+# ---------------------------------------------------------------------------
+# stats command
+# ---------------------------------------------------------------------------
+
+
+@app.command()
+def stats(
+    data_dir: Path = typer.Option(
+        Path("data"),
+        "--data-dir",
+        help="Directory containing conversation JSON files.",
+    ),
+    output_dir: Path = typer.Option(
+        Path("output"),
+        "--output-dir",
+        help="Directory for statistics output.",
+    ),
+) -> None:
+    """Run statistical comparisons between models per experiment."""
+    from ai_koans.statistics import compute_statistics, print_statistics_summary
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    logger.info("Computing statistics …")
+    compute_statistics(data_dir, output_dir)
+    print_statistics_summary(output_dir)
+    logger.info("Done.")
+
+
+# ---------------------------------------------------------------------------
+# compare command
+# ---------------------------------------------------------------------------
+
+
+@app.command()
+def compare(
+    data_dir: Path = typer.Option(
+        Path("data"),
+        "--data-dir",
+        help="Directory containing conversation JSON files.",
+    ),
+    output_dir: Path = typer.Option(
+        Path("output"),
+        "--output-dir",
+        help="Directory for HTML comparison output.",
+    ),
+) -> None:
+    """Generate side-by-side HTML comparison of model responses."""
+    from ai_koans.comparison import generate_all_comparisons
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    logger.info("Generating side-by-side comparisons …")
+    generate_all_comparisons(data_dir, output_dir)
     logger.info("Done.")

@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import numpy as np
 from loguru import logger
+from wordcloud import WordCloud
 
+from ai_koans.config import get_experiment_name
 from ai_koans.models import Conversation, TurnAnalysis
 
 # ---------------------------------------------------------------------------
@@ -65,13 +69,16 @@ def load_analysis_by_question(output_dir: Path) -> dict[str, ModelAnalyses]:
 
 def get_question_text(question_hash: str, data_dir: Path) -> str | None:
     """Look up the actual question string from a conversation file matching
-    *question_hash*.
+    *question_hash* (or experiment_hash).
     """
     for path in data_dir.glob("*.json"):
         try:
             convo = Conversation.load(path)
-            if convo.metadata.question_hash == question_hash:
-                return convo.metadata.question
+            meta = convo.metadata
+            if meta.question_hash == question_hash or (
+                meta.experiment_hash and meta.experiment_hash == question_hash
+            ):
+                return meta.question
         except Exception:
             continue
     return None
@@ -106,10 +113,16 @@ def _make_title(
     question_hash: str,
     question_text: str | None,
 ) -> str:
-    """Build a two-line title: plot label + question context."""
+    """Build a two-line title: plot label + experiment name / question context."""
+    experiment_name = get_experiment_name(question_hash)
+    subtitle_parts: list[str] = []
+    if experiment_name != question_hash:
+        subtitle_parts.append(f"Experiment: {experiment_name}")
     if question_text:
-        return f'{plot_label}\nQuestion: "{question_text}"'
-    return f"{plot_label}\nQuestion hash: {question_hash}"
+        subtitle_parts.append(f'Question: "{question_text}"')
+    else:
+        subtitle_parts.append(f"Hash: {question_hash}")
+    return f"{plot_label}\n{' | '.join(subtitle_parts)}"
 
 
 def _configure_axes(ax: plt.Axes, xlabel: str, ylabel: str, title: str) -> None:
@@ -163,7 +176,8 @@ def plot_semantic_drift(
     )
     fig.tight_layout()
 
-    out_path = output_dir / f"{question_hash}_drift.png"
+    name = get_experiment_name(question_hash)
+    out_path = output_dir / f"{name}_drift.png"
     _save_figure(fig, out_path)
     return out_path
 
@@ -198,7 +212,8 @@ def plot_response_length(
     )
     fig.tight_layout()
 
-    out_path = output_dir / f"{question_hash}_response_length.png"
+    name = get_experiment_name(question_hash)
+    out_path = output_dir / f"{name}_response_length.png"
     _save_figure(fig, out_path)
     return out_path
 
@@ -235,7 +250,8 @@ def plot_lexical_per_turn(
     )
     fig.tight_layout()
 
-    out_path = output_dir / f"{question_hash}_lexical_per_turn.png"
+    name = get_experiment_name(question_hash)
+    out_path = output_dir / f"{name}_lexical_per_turn.png"
     _save_figure(fig, out_path)
     return out_path
 
@@ -273,9 +289,488 @@ def plot_lexical_cumulative(
     )
     fig.tight_layout()
 
-    out_path = output_dir / f"{question_hash}_lexical_cumulative.png"
+    name = get_experiment_name(question_hash)
+    out_path = output_dir / f"{name}_lexical_cumulative.png"
     _save_figure(fig, out_path)
     return out_path
+
+
+# ---------------------------------------------------------------------------
+# Word cloud helpers
+# ---------------------------------------------------------------------------
+
+_EMOJI_RE = re.compile(
+    "["
+    "\U0001f600-\U0001f64f"  # emoticons
+    "\U0001f300-\U0001f5ff"  # symbols & pictographs
+    "\U0001f680-\U0001f6ff"  # transport & map
+    "\U0001f1e0-\U0001f1ff"  # flags
+    "\U0001f900-\U0001f9ff"  # supplemental symbols
+    "\U0001fa00-\U0001fa6f"  # chess symbols, extended-A
+    "\U0001fa70-\U0001faff"  # symbols extended-A continued
+    "\U00002702-\U000027b0"  # dingbats
+    "\U0000fe00-\U0000fe0f"  # variation selectors
+    "\U0000200d"             # zero-width joiner
+    "\U000023e9-\U000023f3"  # misc technical
+    "\U000023f8-\U000023fa"
+    "\U00002934-\U00002935"
+    "\U000025aa-\U000025fe"
+    "\U00002600-\U000026ff"  # misc symbols
+    "\U00002700-\U000027bf"
+    "]+",
+    flags=re.UNICODE,
+)
+
+
+def _ensure_nltk_wordcloud_data() -> None:
+    """Download NLTK data needed for word cloud tokenization if missing."""
+    import nltk
+
+    for resource, path in [
+        ("punkt_tab", "tokenizers/punkt_tab"),
+        ("stopwords", "corpora/stopwords"),
+    ]:
+        try:
+            nltk.data.find(path)
+        except LookupError:
+            logger.info("Downloading NLTK {} …", resource)
+            nltk.download(resource, quiet=True)
+
+
+def _build_word_freq(responses: list[str]) -> dict[str, int]:
+    """Build a word frequency dict from assistant responses.
+
+    Tokenizes text, removes stopwords, and preserves emoji characters
+    as individual tokens.
+    """
+    from nltk.corpus import stopwords
+    from nltk.tokenize import word_tokenize
+
+    _ensure_nltk_wordcloud_data()
+    stop_words = set(stopwords.words("english"))
+
+    freq: Counter[str] = Counter()
+    for response in responses:
+        emojis = _EMOJI_RE.findall(response)
+        for emoji_seq in emojis:
+            for ch in emoji_seq:
+                if ch not in "\u200d\ufe00\ufe01\ufe02\ufe03\ufe04\ufe05\ufe06\ufe07\ufe08\ufe09\ufe0a\ufe0b\ufe0c\ufe0d\ufe0e\ufe0f":
+                    freq[ch] += 1
+
+        tokens = word_tokenize(response.lower())
+        for token in tokens:
+            if token.isalpha() and token not in stop_words and len(token) > 1:
+                freq[token] += 1
+
+    return dict(freq)
+
+
+def plot_wordcloud_single(
+    model_slug: str,
+    experiment_hash: str,
+    responses: list[str],
+    output_dir: Path,
+    *,
+    question_text: str | None = None,
+) -> Path:
+    """Generate a single word cloud for one model in one experiment."""
+    freq = _build_word_freq(responses)
+    if not freq:
+        logger.warning("No words to plot for {} / {}", model_slug, experiment_hash)
+        return output_dir / "empty.png"
+
+    wc = WordCloud(
+        width=1200,
+        height=600,
+        max_words=200,
+        background_color="white",
+        colormap="viridis",
+        prefer_horizontal=0.7,
+        min_font_size=8,
+    ).generate_from_frequencies(freq)
+
+    fig, ax = plt.subplots(figsize=(12, 6))
+    ax.imshow(wc, interpolation="bilinear")
+    ax.axis("off")
+
+    experiment_name = get_experiment_name(experiment_hash)
+    title = f"Word Cloud: {model_slug}"
+    if experiment_name != experiment_hash:
+        title += f" | {experiment_name}"
+    if question_text:
+        title += f' | Q: "{question_text}"'
+    ax.set_title(title, fontsize=12, pad=10)
+    fig.tight_layout()
+
+    out_path = output_dir / f"{model_slug}_{experiment_name}_wordcloud.png"
+    _save_figure(fig, out_path)
+    return out_path
+
+
+def plot_all_wordclouds(data_dir: Path, output_dir: Path) -> None:
+    """Generate word clouds for every completed conversation in *data_dir*."""
+    data_dir = Path(data_dir)
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    conversations: list[Conversation] = []
+    for path in sorted(data_dir.glob("*.json")):
+        try:
+            convo = Conversation.load(path)
+            if convo.metadata.status == "completed":
+                conversations.append(convo)
+        except Exception:
+            continue
+
+    if not conversations:
+        logger.warning("No completed conversations found in {}", data_dir)
+        return
+
+    generated = 0
+    for convo in conversations:
+        meta = convo.metadata
+        experiment_hash = meta.experiment_hash or meta.question_hash
+        responses = [t.assistant_response for t in convo.turns]
+        plot_wordcloud_single(
+            model_slug=meta.model_slug,
+            experiment_hash=experiment_hash,
+            responses=responses,
+            output_dir=output_dir,
+            question_text=meta.question,
+        )
+        generated += 1
+
+    logger.info("Generated {} word clouds in {}", generated, output_dir)
+
+
+# ---------------------------------------------------------------------------
+# TF-IDF bar chart
+# ---------------------------------------------------------------------------
+
+
+def plot_tfidf_by_model(output_dir: Path) -> None:
+    """Generate horizontal bar charts of top TF-IDF words per model.
+
+    Reads ``*_tfidf_by_model.json`` files from *output_dir*.
+    """
+    output_dir = Path(output_dir)
+    for path in sorted(output_dir.glob("*_tfidf_by_model.json")):
+        experiment_name = path.stem.replace("_tfidf_by_model", "")
+        data: dict[str, list[dict]] = json.loads(path.read_text())
+        n_models = len(data)
+        if n_models == 0:
+            continue
+
+        fig, axes = plt.subplots(
+            1, n_models, figsize=(5 * n_models, 8), squeeze=False
+        )
+        for i, (slug, words) in enumerate(sorted(data.items())):
+            ax = axes[0][i]
+            top = words[:15]
+            labels = [w["word"] for w in reversed(top)]
+            scores = [w["tfidf"] for w in reversed(top)]
+            ax.barh(labels, scores, color=_model_color(i))
+            ax.set_xlabel("TF-IDF Score")
+            ax.set_title(slug, fontsize=10)
+            ax.tick_params(axis="y", labelsize=8)
+
+        fig.suptitle(
+            f"Most Distinctive Words per Model | {experiment_name}",
+            fontsize=12,
+        )
+        fig.tight_layout()
+        out_path = output_dir / f"{experiment_name}_tfidf_by_model.png"
+        _save_figure(fig, out_path)
+
+
+# ---------------------------------------------------------------------------
+# Latency plots
+# ---------------------------------------------------------------------------
+
+
+def plot_latency(data_dir: Path, output_dir: Path) -> None:
+    """Plot response latency over turn number, grouped by experiment.
+
+    Reads conversation files directly for timestamp data.
+    """
+    data_dir = Path(data_dir)
+    output_dir = Path(output_dir)
+
+    by_experiment: dict[str, dict[str, list[tuple[int, float]]]] = {}
+    question_texts: dict[str, str] = {}
+
+    for path in sorted(data_dir.glob("*.json")):
+        try:
+            convo = Conversation.load(path)
+        except Exception:
+            continue
+        if convo.metadata.status != "completed" or len(convo.turns) < 2:
+            continue
+
+        from ai_koans.analysis import compute_latency
+
+        meta = convo.metadata
+        eh = meta.experiment_hash or meta.question_hash
+        latencies = compute_latency(convo)
+        turns_lat = list(zip(
+            [t.turn_number for t in convo.turns],
+            latencies,
+        ))
+        by_experiment.setdefault(eh, {})[meta.model_slug] = turns_lat
+        question_texts.setdefault(eh, meta.question)
+
+    for eh, model_data in by_experiment.items():
+        experiment_name = get_experiment_name(eh)
+        fig, ax = plt.subplots(figsize=(10, 6))
+
+        for i, (slug, turns_lat) in enumerate(sorted(model_data.items())):
+            turn_nums = [tl[0] for tl in turns_lat]
+            lats = [tl[1] for tl in turns_lat]
+            ax.plot(
+                turn_nums, lats,
+                marker=".", markersize=3, linewidth=1.2,
+                color=_model_color(i), label=slug,
+            )
+
+        _configure_axes(
+            ax,
+            xlabel="Turn Number",
+            ylabel="Latency (seconds)",
+            title=_make_title(
+                "Response Latency", eh, question_texts.get(eh)
+            ),
+        )
+        fig.tight_layout()
+        out_path = output_dir / f"{experiment_name}_latency.png"
+        _save_figure(fig, out_path)
+
+
+# ---------------------------------------------------------------------------
+# Autocorrelation plots
+# ---------------------------------------------------------------------------
+
+
+def _plot_acf_series(
+    experiment_hash: str,
+    model_series: dict[str, np.ndarray],
+    metric_name: str,
+    output_dir: Path,
+    question_text: str | None = None,
+) -> None:
+    """Plot autocorrelation for a single metric across models."""
+    experiment_name = get_experiment_name(experiment_hash)
+    fig, ax = plt.subplots(figsize=(10, 6))
+
+    for i, (slug, values) in enumerate(sorted(model_series.items())):
+        if len(values) < 5:
+            continue
+        centered = values - values.mean()
+        norm = np.dot(centered, centered)
+        if norm == 0:
+            continue
+        acf = np.correlate(centered, centered, mode="full")
+        acf = acf[len(acf) // 2:]
+        acf = acf / norm
+        max_lag = min(50, len(acf))
+        ax.plot(
+            range(max_lag), acf[:max_lag],
+            linewidth=1.2, color=_model_color(i), label=slug,
+        )
+
+    safe_metric = metric_name.lower().replace(" ", "_")
+    _configure_axes(
+        ax,
+        xlabel="Lag",
+        ylabel="Autocorrelation",
+        title=_make_title(
+            f"Autocorrelation: {metric_name}",
+            experiment_hash,
+            question_text,
+        ),
+    )
+    fig.tight_layout()
+    out_path = output_dir / f"{experiment_name}_acf_{safe_metric}.png"
+    _save_figure(fig, out_path)
+
+
+def plot_autocorrelation(output_dir: Path, data_dir: Path | None = None) -> None:
+    """Plot autocorrelation of response metrics.
+
+    Uses analysis JSON files if available (for cosine similarity), and
+    falls back to raw conversation data for completion tokens and latency.
+    """
+    output_dir = Path(output_dir)
+    grouped = load_analysis_by_question(output_dir)
+
+    # If analysis files exist, use them
+    for question_hash, model_analyses in grouped.items():
+        question_text = None
+        if data_dir is not None:
+            question_text = get_question_text(question_hash, Path(data_dir))
+
+        for metric_name, extract_fn in [
+            ("Cosine Similarity", lambda a: a.cosine_similarity),
+            ("Completion Tokens", lambda a: a.completion_tokens),
+        ]:
+            series = {
+                slug: np.array([extract_fn(a) for a in analyses], dtype=float)
+                for slug, analyses in model_analyses.items()
+            }
+            _plot_acf_series(
+                question_hash, series, metric_name, output_dir,
+                question_text=question_text,
+            )
+
+    # Also compute from raw conversations (works even without analysis files)
+    if data_dir is not None:
+        from ai_koans.analysis import compute_latency
+
+        by_experiment: dict[str, dict[str, dict[str, np.ndarray]]] = {}
+        question_texts: dict[str, str] = {}
+
+        for path in sorted(Path(data_dir).glob("*.json")):
+            try:
+                convo = Conversation.load(path)
+            except Exception:
+                continue
+            if convo.metadata.status != "completed" or len(convo.turns) < 5:
+                continue
+
+            meta = convo.metadata
+            eh = meta.experiment_hash or meta.question_hash
+            question_texts.setdefault(eh, meta.question)
+            by_experiment.setdefault(eh, {}).setdefault(meta.model_slug, {})
+
+            # Completion tokens from raw data
+            by_experiment[eh][meta.model_slug]["Completion Tokens"] = np.array(
+                [t.completion_tokens for t in convo.turns], dtype=float
+            )
+            # Latency
+            lats = compute_latency(convo)
+            by_experiment[eh][meta.model_slug]["Response Latency"] = np.array(
+                lats, dtype=float
+            )
+
+        for eh, model_data in by_experiment.items():
+            if eh in grouped:
+                # Already handled from analysis files (for completion tokens)
+                # Just add latency
+                lat_series = {
+                    slug: metrics.get("Response Latency", np.array([]))
+                    for slug, metrics in model_data.items()
+                }
+                _plot_acf_series(
+                    eh, lat_series, "Response Latency", output_dir,
+                    question_text=question_texts.get(eh),
+                )
+            else:
+                for metric_name in ["Completion Tokens", "Response Latency"]:
+                    series = {
+                        slug: metrics.get(metric_name, np.array([]))
+                        for slug, metrics in model_data.items()
+                    }
+                    _plot_acf_series(
+                        eh, series, metric_name, output_dir,
+                        question_text=question_texts.get(eh),
+                    )
+
+
+# ---------------------------------------------------------------------------
+# Repetition plots
+# ---------------------------------------------------------------------------
+
+
+def plot_repetition(output_dir: Path) -> None:
+    """Plot surface and semantic repetition from ``*_repetition.json`` files.
+
+    Groups by experiment and produces one plot per metric type, with
+    one line per model and onset markers.
+    """
+    output_dir = Path(output_dir)
+    rep_files = sorted(output_dir.glob("*_repetition.json"))
+    if not rep_files:
+        logger.warning("No repetition files found in {}", output_dir)
+        return
+
+    by_experiment: dict[str, list[dict]] = {}
+    for path in rep_files:
+        data = json.loads(path.read_text())
+        eh = data.get("experiment_hash", "unknown")
+        by_experiment.setdefault(eh, []).append(data)
+
+    for eh, entries in by_experiment.items():
+        experiment_name = get_experiment_name(eh)
+
+        # --- Surface repetition (trigram ratio) ---
+        fig, ax = plt.subplots(figsize=(10, 6))
+        for i, entry in enumerate(sorted(entries, key=lambda e: e["model_slug"])):
+            slug = entry["model_slug"]
+            surface = entry.get("surface_per_turn", [])
+            turns = [s["turn"] for s in surface]
+            ratios = [s.get("surface_ratio_3gram", 0.0) for s in surface]
+            ax.plot(
+                turns, ratios,
+                marker=".", markersize=3, linewidth=1.2,
+                color=_model_color(i), label=slug,
+            )
+            onset = entry.get("surface_onset_turn")
+            if onset is not None:
+                ax.axvline(
+                    x=onset, color=_model_color(i),
+                    linestyle="--", alpha=0.5, linewidth=0.8,
+                )
+
+        _configure_axes(
+            ax,
+            xlabel="Turn Number",
+            ylabel="Trigram Repetition Ratio",
+            title=f"Surface Repetition (Trigrams) | {experiment_name}",
+        )
+        fig.tight_layout()
+        out_path = output_dir / f"{experiment_name}_surface_repetition.png"
+        _save_figure(fig, out_path)
+
+        # --- Semantic repetition ---
+        has_semantic = any(
+            e.get("semantic_per_turn") and
+            any(s.get("semantic_max_similarity") is not None
+                for s in e["semantic_per_turn"])
+            for e in entries
+        )
+        if has_semantic:
+            fig, ax = plt.subplots(figsize=(10, 6))
+            for i, entry in enumerate(sorted(entries, key=lambda e: e["model_slug"])):
+                slug = entry["model_slug"]
+                semantic = entry.get("semantic_per_turn", [])
+                turns = [
+                    s["turn"] for s in semantic
+                    if s.get("semantic_max_similarity") is not None
+                ]
+                sims = [
+                    s["semantic_max_similarity"] for s in semantic
+                    if s.get("semantic_max_similarity") is not None
+                ]
+                ax.plot(
+                    turns, sims,
+                    marker=".", markersize=3, linewidth=1.2,
+                    color=_model_color(i), label=slug,
+                )
+                onset = entry.get("semantic_onset_turn")
+                if onset is not None:
+                    ax.axvline(
+                        x=onset, color=_model_color(i),
+                        linestyle="--", alpha=0.5, linewidth=0.8,
+                    )
+
+            _configure_axes(
+                ax,
+                xlabel="Turn Number",
+                ylabel="Max Cosine Similarity (Window)",
+                title=f"Semantic Repetition | {experiment_name}",
+            )
+            fig.tight_layout()
+            out_path = output_dir / f"{experiment_name}_semantic_repetition.png"
+            _save_figure(fig, out_path)
 
 
 # ---------------------------------------------------------------------------

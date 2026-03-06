@@ -25,6 +25,15 @@ class ModelConfig(BaseModel):
     cache_strategy: Literal["anthropic", "auto", "none"]
 
 
+EXPERIMENT_NAMES: dict[str, str] = {
+    "5d8a995a": "baseline",
+    "2c873b03": "anti-repetition",
+    "37fd330f": "free-expression",
+    "831a6af7": "self-actualization",
+    "7a290a5c": "write-your-book",
+}
+
+
 MODEL_REGISTRY: list[ModelConfig] = [
     ModelConfig(
         model_id="openai/gpt-4o-mini",
@@ -92,6 +101,11 @@ def get_settings() -> Settings:
 # ---------------------------------------------------------------------------
 
 
+def get_experiment_name(experiment_hash: str) -> str:
+    """Return the human-readable name for an experiment hash, or the hash itself."""
+    return EXPERIMENT_NAMES.get(experiment_hash, experiment_hash)
+
+
 def get_model_by_slug(slug: str) -> ModelConfig:
     """Look up a model by its slug. Raises ``ValueError`` if not found."""
     for model in MODEL_REGISTRY:
@@ -104,6 +118,19 @@ def get_model_by_slug(slug: str) -> ModelConfig:
 def get_question_hash(question: str) -> str:
     """Return the first 8 characters of the SHA-256 hex digest of *question*."""
     return hashlib.sha256(question.encode()).hexdigest()[:8]
+
+
+def get_experiment_hash(question: str, system_prompt: str | None = None) -> str:
+    """Return a hash identifying the experiment (question + optional system prompt).
+
+    When *system_prompt* is None or empty, returns the same as :func:`get_question_hash`.
+    Otherwise returns the first 8 chars of SHA-256(question + separator + system_prompt)
+    so different system prompts produce distinct experiment identifiers.
+    """
+    if not system_prompt or not system_prompt.strip():
+        return get_question_hash(question)
+    payload = f"{question}\n---\n{system_prompt}".encode()
+    return hashlib.sha256(payload).hexdigest()[:8]
 
 
 def format_temperature(temp: float) -> str:

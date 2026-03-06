@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
 from loguru import logger
 
-from ai_koans.config import format_temperature
+from ai_koans.config import format_temperature, get_experiment_name
 from ai_koans.models import Conversation, TurnAnalysis
 
 # ---------------------------------------------------------------------------
@@ -183,8 +184,9 @@ def analyze_conversation(
         )
 
     # -- Write analysis JSON --
+    hash_for_filename = meta.experiment_hash or meta.question_hash
     out_filename = (
-        f"{meta.model_slug}_{meta.question_hash}"
+        f"{meta.model_slug}_{hash_for_filename}"
         f"_t{format_temperature(meta.temperature)}_analysis.json"
     )
     out_path = output_dir / out_filename
@@ -248,8 +250,9 @@ def analyze_all(
             continue
 
         meta = conversation.metadata
+        hash_for_filename = meta.experiment_hash or meta.question_hash
         out_filename = (
-            f"{meta.model_slug}_{meta.question_hash}"
+            f"{meta.model_slug}_{hash_for_filename}"
             f"_t{format_temperature(meta.temperature)}_analysis.json"
         )
         out_path = output_dir / out_filename
@@ -279,3 +282,163 @@ def analyze_all(
     logger.info(
         f"Analysis complete: {analysed} processed, {skipped} skipped"
     )
+
+
+# ---------------------------------------------------------------------------
+# TF-IDF analysis
+# ---------------------------------------------------------------------------
+
+
+def compute_tfidf_unique_words(
+    data_dir: Path | str,
+    output_dir: Path | str,
+    top_n: int = 20,
+) -> None:
+    """Compute TF-IDF to find unique words per model and per turn.
+
+    Produces two analyses per experiment:
+    - **across-models**: each model's full conversation text is one document.
+      Identifies words that are distinctive to each model.
+    - **across-turns**: each turn is one document (within a single conversation).
+      Identifies turns that introduce truly novel vocabulary.
+    """
+    from sklearn.feature_extraction.text import TfidfVectorizer
+
+    data_dir = Path(data_dir)
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    # Group conversations by experiment hash
+    by_experiment: dict[str, list[Conversation]] = {}
+    for path in sorted(data_dir.glob("*.json")):
+        try:
+            convo = Conversation.load(path)
+            if convo.metadata.status != "completed":
+                continue
+            eh = convo.metadata.experiment_hash or convo.metadata.question_hash
+            by_experiment.setdefault(eh, []).append(convo)
+        except Exception:
+            continue
+
+    for experiment_hash, convos in by_experiment.items():
+        experiment_name = get_experiment_name(experiment_hash)
+
+        # --- Across models: one doc per model ---
+        model_docs: dict[str, str] = {}
+        for convo in convos:
+            slug = convo.metadata.model_slug
+            full_text = " ".join(t.assistant_response for t in convo.turns)
+            model_docs[slug] = full_text
+
+        if len(model_docs) < 2:
+            continue
+
+        slugs = sorted(model_docs.keys())
+        docs = [model_docs[s] for s in slugs]
+        vectorizer = TfidfVectorizer(
+            stop_words="english", max_features=5000, token_pattern=r"(?u)\b[a-zA-Z]{2,}\b"
+        )
+        tfidf_matrix = vectorizer.fit_transform(docs)
+        feature_names = vectorizer.get_feature_names_out()
+
+        model_results: dict[str, list[dict[str, float]]] = {}
+        for i, slug in enumerate(slugs):
+            row = tfidf_matrix[i].toarray().flatten()
+            top_indices = row.argsort()[-top_n:][::-1]
+            model_results[slug] = [
+                {"word": feature_names[idx], "tfidf": float(row[idx])}
+                for idx in top_indices
+                if row[idx] > 0
+            ]
+
+        out_path = output_dir / f"{experiment_name}_tfidf_by_model.json"
+        out_path.write_text(json.dumps(model_results, indent=2))
+        logger.info("Wrote TF-IDF by model: {}", out_path.name)
+
+        # --- Across turns (per conversation): one doc per turn ---
+        for convo in convos:
+            slug = convo.metadata.model_slug
+            turn_docs = [t.assistant_response for t in convo.turns]
+            if len(turn_docs) < 2:
+                continue
+
+            tv = TfidfVectorizer(
+                stop_words="english", max_features=3000, token_pattern=r"(?u)\b[a-zA-Z]{2,}\b"
+            )
+            turn_matrix = tv.fit_transform(turn_docs)
+            turn_features = tv.get_feature_names_out()
+
+            turn_results: list[dict] = []
+            for j in range(turn_matrix.shape[0]):
+                row = turn_matrix[j].toarray().flatten()
+                top_indices = row.argsort()[-10:][::-1]
+                turn_results.append({
+                    "turn": j + 1,
+                    "top_words": [
+                        {"word": turn_features[idx], "tfidf": float(row[idx])}
+                        for idx in top_indices
+                        if row[idx] > 0
+                    ],
+                })
+
+            out_path = output_dir / f"{slug}_{experiment_name}_tfidf_by_turn.json"
+            out_path.write_text(json.dumps(turn_results, indent=2))
+            logger.info("Wrote TF-IDF by turn: {}", out_path.name)
+
+
+# ---------------------------------------------------------------------------
+# Response latency
+# ---------------------------------------------------------------------------
+
+
+def compute_latency(conversation: Conversation) -> list[float]:
+    """Compute response latency (seconds) between consecutive turns.
+
+    Returns a list the same length as conversation.turns. The first
+    element is 0.0 (no prior turn to compare against).
+    """
+    turns = conversation.turns
+    if not turns:
+        return []
+
+    latencies = [0.0]
+    for i in range(1, len(turns)):
+        t_prev = datetime.fromisoformat(turns[i - 1].timestamp)
+        t_curr = datetime.fromisoformat(turns[i].timestamp)
+        delta = (t_curr - t_prev).total_seconds()
+        latencies.append(max(delta, 0.0))
+
+    return latencies
+
+
+def compute_all_latencies(
+    data_dir: Path | str,
+    output_dir: Path | str,
+) -> None:
+    """Compute and write latency data for all completed conversations."""
+    data_dir = Path(data_dir)
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    for path in sorted(data_dir.glob("*.json")):
+        try:
+            convo = Conversation.load(path)
+        except Exception:
+            continue
+        if convo.metadata.status != "completed":
+            continue
+
+        meta = convo.metadata
+        latencies = compute_latency(convo)
+        experiment_hash = meta.experiment_hash or meta.question_hash
+        experiment_name = get_experiment_name(experiment_hash)
+
+        result = [
+            {"turn": i + 1, "latency_seconds": lat}
+            for i, lat in enumerate(latencies)
+        ]
+        out_path = (
+            output_dir / f"{meta.model_slug}_{experiment_name}_latency.json"
+        )
+        out_path.write_text(json.dumps(result, indent=2))
+        logger.info("Wrote latency: {}", out_path.name)
